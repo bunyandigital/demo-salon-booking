@@ -309,3 +309,11 @@ img{max-width:100%; display:block}
   .nav::-webkit-scrollbar{display:none}
   .nav a{padding-bottom:2px}
 }
+/* ---- image fit fixes: boxes scale with the width, no fixed heights, faces stay in frame ---- */
+img{height:auto}
+.cover img{height:auto; aspect-ratio:4/5; object-fit:cover; object-position:50% 38%}
+.gal a img{height:auto; aspect-ratio:1/1; object-fit:cover; object-position:50% 32%}
+.shot img{height:auto; aspect-ratio:3/2; object-fit:cover; object-position:50% 45%}
+.member img{height:auto; aspect-ratio:1/1; object-fit:cover; object-position:50% 30%}
+.brand-mark img{height:100%; aspect-ratio:1/1}
+.lb img{height:auto}
