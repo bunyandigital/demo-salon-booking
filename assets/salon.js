@@ -148,6 +148,56 @@
     lb.addEventListener('click', function () { lb.classList.remove('on'); });
   }
 
+
+  function mins(v) {
+    var p = String(v == null ? '' : v).split(':');
+    var h = parseInt(p[0], 10), m = parseInt(p[1], 10) || 0;
+    if (isNaN(h)) return null;
+    return h * 60 + m;
+  }
+  function clock12(m) {
+    var h = Math.floor(m / 60), mm = m % 60, ap = h < 12 ? 'ص' : 'م', hh = h % 12;
+    if (hh === 0) hh = 12;
+    return hh + ':' + ('0' + mm).slice(-2) + ' ' + ap;
+  }
+
+  /* ---- next free slot on the home page (the full widget lives on contact.html) ---- */
+  var nextEl = document.getElementById('nextSlot');
+  if (nextEl && !document.getElementById('svcOpts')) {
+    var B = C.booking || {};
+    if (B.enabled === false) {
+      nextEl.textContent = 'الحجز متوقف مؤقتًا';
+    } else {
+      var DAYIDX = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 };
+      var STEPM = parseInt(B.slot_minutes, 10) || 30;
+      var AHEAD = parseInt(B.days_ahead, 10) || 14;
+      var openMap = {};
+      (C.hours || []).forEach(function (h) {
+        var d = DAYIDX[String(h.day).toLowerCase()];
+        if (d === undefined) return;
+        if (h.closed === true) { openMap[d] = null; return; }
+        var o = mins(h.open), c = mins(h.close);
+        openMap[d] = (o === null || c === null || c <= o) ? null : [o, c];
+      });
+      var dur = (C.services && C.services[0] && parseInt(C.services[0].minutes, 10)) || 45;
+      var base = new Date(); base.setHours(0, 0, 0, 0);
+      var now = new Date(), nowMin = now.getHours() * 60 + now.getMinutes();
+      var found = '';
+      for (var di = 0; di < AHEAD && !found; di++) {
+        var d2 = new Date(base.getTime()); d2.setDate(base.getDate() + di);
+        var w = openMap[d2.getDay()];
+        if (!w) continue;
+        for (var t = w[0]; t + dur <= w[1]; t += STEPM) {
+          if (di === 0 && t <= nowMin + 60) continue;
+          var when = di === 0 ? 'اليوم' : (di === 1 ? 'غدًا' : new Intl.DateTimeFormat('ar-EG', { weekday: 'long' }).format(d2));
+          found = when + ' · ' + clock12(t);
+          break;
+        }
+      }
+      nextEl.textContent = found || 'كل المواعيد محجوزة';
+    }
+  }
+
   /* ---- footer year ---- */
   var yr = document.getElementById('yr');
   if (yr) yr.textContent = new Date().getFullYear();
