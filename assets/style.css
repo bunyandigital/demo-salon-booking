@@ -309,11 +309,17 @@ img{max-width:100%; display:block}
   .nav::-webkit-scrollbar{display:none}
   .nav a{padding-bottom:2px}
 }
-/* ---- image fit fixes: boxes scale with the width, no fixed heights, faces stay in frame ---- */
+/* ---- image fit fixes: boxes scale with the width, no fixed pixel heights, faces stay in frame ---- */
 img{height:auto}
-.cover img{height:auto; aspect-ratio:4/5; object-fit:cover; object-position:50% 38%}
-.gal a img{height:auto; aspect-ratio:1/1; object-fit:cover; object-position:50% 32%}
-.shot img{height:auto; aspect-ratio:3/2; object-fit:cover; object-position:50% 45%}
-.member img{height:auto; aspect-ratio:1/1; object-fit:cover; object-position:50% 30%}
+.cover img{height:auto; aspect-ratio:16/9; object-fit:cover}
+.gal a img{height:auto; aspect-ratio:5/8; object-fit:cover}
+.shot img{height:auto; aspect-ratio:4/5; object-fit:cover}
+.member img{height:auto; aspect-ratio:1/1; object-fit:cover}
 .brand-mark img{height:100%; aspect-ratio:1/1}
 .lb img{height:auto}
+@media (max-width:759px){
+  .cover img{aspect-ratio:4/5; object-position:50% 40%}
+  .gal a img{aspect-ratio:1/1; object-position:50% 32%}
+  .shot img{aspect-ratio:3/2; object-position:50% 45%}
+  .member img{object-position:50% 30%}
+}
