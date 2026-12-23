@@ -1,0 +1,195 @@
+media:
+  input: images
+  output: /images
+
+content:
+  - name: brand
+    label: بيانات الصالون
+    type: file
+    path: content/brand.json
+    fields:
+      - name: brand
+        label: الصالون
+        type: object
+        fields:
+          - name: name
+            label: اسم الصالون
+            type: string
+            required: true
+          - name: initial
+            label: الحرف اللي يظهر لو مفيش شعار
+            type: string
+          - name: logo
+            label: الشعار (صورة)
+            type: image
+            description: سيبيه فاضي لو عايزة الحرف بدل الشعار.
+          - name: tagline
+            label: الوصف تحت الاسم
+            type: string
+          - name: address
+            label: العنوان
+            type: string
+          - name: phone
+            label: رقم التليفون
+            type: string
+          - name: whatsapp
+            label: رقم الواتساب (بصيغة دولية)
+            type: string
+            description: "مثال: +201012345678 — كل حجوزات الموقع بتوصل على الرقم ده."
+          - name: map_url
+            label: لينك الموقع على الخريطة
+            type: string
+      - name: home
+        label: الصفحة الرئيسية
+        type: object
+        fields:
+          - name: eyebrow
+            label: السطر الصغير فوق العنوان
+            type: string
+          - name: h1
+            label: العنوان الكبير
+            type: string
+          - name: lead
+            label: الوصف تحت العنوان
+            type: text
+          - name: cta
+            label: زر الحجز
+            type: string
+          - name: cta2
+            label: زر الخدمات
+            type: string
+          - name: image
+            label: صورة الغلاف
+            type: image
+
+  - name: pages
+    label: نصوص الصفحات
+    type: file
+    path: content/pages.json
+    fields:
+      - name: services_page
+        label: صفحة الخدمات
+        type: object
+        fields:
+          - { name: h1, label: العنوان, type: string }
+          - { name: sub, label: الوصف تحت العنوان, type: text }
+      - name: about_page
+        label: صفحة عن الصالون
+        type: object
+        fields:
+          - { name: h1, label: العنوان, type: string }
+          - { name: sub, label: الوصف تحت العنوان, type: text }
+          - { name: h2, label: العنوان الداخلي, type: string }
+          - { name: text, label: الكلام, type: text }
+          - name: points
+            label: المميزات
+            type: string
+            list: true
+      - name: gallery_page
+        label: صفحة الصور
+        type: object
+        fields:
+          - { name: h1, label: العنوان, type: string }
+          - { name: sub, label: الوصف تحت العنوان, type: text }
+      - name: contact_page
+        label: صفحة التواصل
+        type: object
+        fields:
+          - { name: h1, label: العنوان, type: string }
+          - { name: sub, label: الوصف تحت العنوان, type: text }
+          - { name: note, label: ملاحظة الحجز, type: text }
+      - name: footer
+        label: التذييل
+        type: object
+        fields:
+          - { name: text, label: نبذة, type: text }
+          - { name: note, label: سطر الحقوق, type: text }
+
+  - name: services
+    label: الخدمات والأسعار
+    type: file
+    path: content/services.json
+    list: true
+    fields:
+      - name: id
+        label: كود الخدمة
+        type: string
+        description: حروف إنجليزي بدون مسافات. لو ضفتي خدمة جديدة اكتبي كود جديد.
+      - name: name
+        label: اسم الخدمة
+        type: string
+        required: true
+      - name: minutes
+        label: المدة بالدقايق
+        type: number
+      - name: price
+        label: السعر بالجنيه
+        type: number
+      - name: desc
+        label: وصف قصير
+        type: text
+
+  - name: gallery
+    label: صور الأعمال
+    type: file
+    path: content/gallery.json
+    list: true
+    fields:
+      - name: image
+        label: الصورة
+        type: image
+        required: true
+      - name: caption
+        label: التعليق
+        type: string
+
+  - name: hours
+    label: مواعيد العمل
+    type: file
+    path: content/hours.json
+    list: true
+    fields:
+      - name: day
+        label: اليوم
+        type: select
+        options:
+          values:
+            - { value: sat, label: السبت }
+            - { value: sun, label: الأحد }
+            - { value: mon, label: الاثنين }
+            - { value: tue, label: الثلاثاء }
+            - { value: wed, label: الأربعاء }
+            - { value: thu, label: الخميس }
+            - { value: fri, label: الجمعة }
+      - name: open
+        label: من الساعة
+        type: string
+        description: نظام 24 ساعة، مثال 10:00
+      - name: close
+        label: لحد الساعة
+        type: string
+        description: نظام 24 ساعة، مثال 20:00
+      - name: closed
+        label: اليوم مقفول
+        type: boolean
+        description: لو علّمتيها، اليوم ده مش هيظهر في الحجز خالص.
+
+  - name: booking
+    label: إعدادات الحجز
+    type: file
+    path: content/booking.json
+    fields:
+      - name: enabled
+        label: الحجز شغال
+        type: boolean
+        description: لو قفلتيها، الحجز يتوقف ويظهر للعميلة زرار واتساب بدله.
+      - name: slot_minutes
+        label: كل كام دقيقة ميعاد
+        type: number
+        description: 30 يعني المواعيد كل نص ساعة.
+      - name: days_ahead
+        label: كام يوم قدام متاح للحجز
+        type: number
+      - name: closed_note
+        label: رسالة وقت توقف الحجز
+        type: text

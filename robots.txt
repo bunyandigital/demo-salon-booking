@@ -1,4 +1,3 @@
 User-agent: *
 Allow: /
-
 Sitemap: https://bunyandigital.github.io/demo-salon-booking/sitemap.xml
