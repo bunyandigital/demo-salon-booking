@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حجوزات الصالون</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#2A2226;--muted:#7C6A70;--line:#EDE0D8;--plum:#A45E3A;--cream:#FAF5ED;--ok:#2E7D5B;--bad:#B03A48}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Tajawal",system-ui,sans-serif;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 4px}
+p.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+input,button{font-family:inherit;font-size:15px}
+input[type=password]{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+button{padding:11px 18px;border-radius:999px;border:1px solid transparent;background:var(--plum);color:#fff;font-weight:700;cursor:pointer;margin-top:10px}
+button.ghost{background:transparent;color:var(--plum);border-color:var(--line)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:baseline;justify-content:space-between;flex-wrap:wrap}
+.when{font-weight:700}
+.meta{color:var(--muted);font-size:14px}
+.code{font-family:ui-monospace,monospace;font-size:13px;color:var(--plum)}
+.empty{color:var(--muted);padding:18px 0}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>حجوزات الصالون</h1>
+  <p class="sub">صفحة خاصة — الحجوزات الجاية، وإلغاء حجز بيرجّع الميعاد متاح.</p>
+
+  <div id="login">
+    <input id="token" type="password" placeholder="التوكن" autocomplete="current-password">
+    <button id="go">افتح</button>
+    <div class="err hide" id="loginErr"></div>
+  </div>
+
+  <div id="panel" class="hide">
+    <div class="row" style="margin-bottom:12px">
+      <span class="meta" id="count"></span>
+      <span>
+        <button class="ghost" id="reload">تحديث</button>
+        <button class="ghost" id="out">خروج</button>
+      </span>
+    </div>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var API = 'https://salon-booking-api.bunyandigital.workers.dev';
+  var KEY = 'salon.admin.token';
+  var token = '';
+  var $ = function (s) { return document.querySelector(s); };
+
+  function api(path, opts) {
+    opts = opts || {};
+    var url = API + path + (path.indexOf('?') > -1 ? '&' : '?') + 'token=' + encodeURIComponent(token);
+    return fetch(url, opts).then(function (r) {
+      return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+    });
+  }
+
+  function fmt(min) {
+    var h = Math.floor(min / 60), m = min % 60, ap = h < 12 ? 'ص' : 'م', hh = h % 12;
+    if (hh === 0) hh = 12;
+    return hh + ':' + ('0' + m).slice(-2) + ' ' + ap;
+  }
+  var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+  function render(bookings) {
+    var list = $('#list');
+    if (!bookings.length) { list.innerHTML = '<div class="empty">مفيش حجوزات جاية.</div>'; $('#count').textContent = ''; return; }
+    $('#count').textContent = bookings.length + ' حجز';
+    list.innerHTML = bookings.map(function (b) {
+      var d = new Date(b.date + 'T00:00:00Z');
+      return '<div class="card">' +
+        '<div class="row"><span class="when">' + WD[d.getUTCDay()] + ' ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1) +
+        ' — ' + fmt(b.start) + '</span><span class="code">' + b.code + '</span></div>' +
+        '<div class="meta">' + b.service_name + ' · ' + b.dur + ' دقيقة · ' + b.price + ' ج.م</div>' +
+        '<div class="meta">' + b.name + ' · <a href="https://wa.me/2' + b.phone.replace(/^0/, '') + '" target="_blank" rel="noopener">' + b.phone + '</a></div>' +
+        '<button class="ghost" data-code="' + b.code + '">إلغاء الحجز</button>' +
+        '</div>';
+    }).join('');
+  }
+
+  function load() {
+    api('/api/admin/bookings').then(function (r) {
+      if (!r.ok) { showLogin('التوكن غلط.'); return; }
+      $('#login').classList.add('hide');
+      $('#panel').classList.remove('hide');
+      render(r.body.bookings || []);
+    }).catch(function () { showLogin('مش قادر أوصل للسيرفر.'); });
+  }
+
+  function showLogin(msg) {
+    $('#panel').classList.add('hide');
+    $('#login').classList.remove('hide');
+    var e = $('#loginErr');
+    if (msg) { e.textContent = msg; e.classList.remove('hide'); } else { e.classList.add('hide'); }
+  }
+
+  $('#go').addEventListener('click', function () {
+    token = $('#token').value.trim();
+    if (!token) return;
+    try { localStorage.setItem(KEY, token); } catch (e) {}
+    load();
+  });
+  $('#token').addEventListener('keydown', function (e) { if (e.key === 'Enter') $('#go').click(); });
+  $('#reload').addEventListener('click', load);
+  $('#out').addEventListener('click', function () {
+    token = ''; try { localStorage.removeItem(KEY); } catch (e) {}
+    showLogin('');
+  });
+  $('#list').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-code]');
+    if (!b) return;
+    if (!confirm('تلغي الحجز ده؟')) return;
+    api('/api/admin/cancel', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token: token, code: b.getAttribute('data-code') })
+    }).then(function (r) {
+      if (r.ok) load(); else alert('مش قادر ألغي الحجز.');
+    });
+  });
+
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved) { token = saved; load(); }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
