@@ -1,0 +1,6 @@
+{
+  "enabled": true,
+  "slot_minutes": 30,
+  "days_ahead": 14,
+  "closed_note": "الحجز متوقف مؤقتًا. كلّمينا على واتساب لحجز ميعاد."
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "image": "/images/hair-bob.webp",
+    "caption": "قص وتصفيف"
+  },
+  {
+    "image": "/images/hair-color.webp",
+    "caption": "صبغة ولون"
+  },
+  {
+    "image": "/images/makeup-portrait.webp",
+    "caption": "مكياج مناسبات"
+  },
+  {
+    "image": "/images/nails-art.webp",
+    "caption": "مانيكير وأظافر"
+  },
+  {
+    "image": "/images/skin-mask.webp",
+    "caption": "عناية بالبشرة"
+  },
+  {
+    "image": "/images/hair-updo.webp",
+    "caption": "تسريحات وعرايس"
+  },
+  {
+    "image": "/images/hair-blow.webp",
+    "caption": "سيشوار"
+  },
+  {
+    "image": "/images/amb-1.webp",
+    "caption": "من داخل الصالون"
+  }
+]

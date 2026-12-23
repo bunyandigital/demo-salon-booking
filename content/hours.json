@@ -1,0 +1,51 @@
+[
+  {
+    "day": "sat",
+    "label": "السبت",
+    "open": "10:00",
+    "close": "20:00",
+    "closed": false
+  },
+  {
+    "day": "sun",
+    "label": "الأحد",
+    "open": "10:00",
+    "close": "20:00",
+    "closed": false
+  },
+  {
+    "day": "mon",
+    "label": "الاثنين",
+    "open": "10:00",
+    "close": "20:00",
+    "closed": false
+  },
+  {
+    "day": "tue",
+    "label": "الثلاثاء",
+    "open": "10:00",
+    "close": "20:00",
+    "closed": false
+  },
+  {
+    "day": "wed",
+    "label": "الأربعاء",
+    "open": "10:00",
+    "close": "20:00",
+    "closed": false
+  },
+  {
+    "day": "thu",
+    "label": "الخميس",
+    "open": "10:00",
+    "close": "20:00",
+    "closed": false
+  },
+  {
+    "day": "fri",
+    "label": "الجمعة",
+    "open": "14:00",
+    "close": "20:00",
+    "closed": false
+  }
+]
