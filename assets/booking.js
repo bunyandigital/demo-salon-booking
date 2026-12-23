@@ -56,7 +56,8 @@
   function dayList() {
     var out = [], base = new Date();
     base.setHours(0, 0, 0, 0);
-    for (var i = 0; i < days.length; i++) {
+    var total = (typeof days === 'number' && days > 0) ? days : 14;
+    for (var i = 0; i < total; i++) {
       var d = new Date(base.getTime());
       d.setDate(base.getDate() + i);
       out.push(d);
