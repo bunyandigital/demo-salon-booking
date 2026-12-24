@@ -1,11 +1,4 @@
-        '<div class="svc-media">' + (sv.image
-          ? '<img src="' + esc(sv.image.indexOf('http') === 0 ? sv.image : rel(sv.image)) + '" alt="' + esc(sv.name) + '" loading="lazy">'
-          : '<span class="mono">' + LETTERS[i % LETTERS.length] + '</span>') + '</div>' +
-        '<div class="svc-body">' +
-        '<div class="svc-top"><h3>' + esc(sv.name) + '</h3><span class="dur">' + num(sv.minutes, 45) + ' دقيقة</span></div>' +
-        '<p>' + esc(sv.desc) + '</p>' +
-        '<div class="svc-foot"><div class="price">' + num(sv.price, 0) + ' <small>ج.م</small></div>' +
-        '<a class="pick" href="contact.html#booking">احجزي ←</a></div></div></article>'/* ===== Hamsa content loader =====
+/* ===== Hamsa content loader =====
    Reads content/salon.json (the file the salon owner edits in the admin)
    and applies it to the page before the booking widget runs. */
 (function () {
@@ -234,18 +227,4 @@
       ld.textContent = JSON.stringify(j);
     } catch (e) {}
   }
-
-  /* ---- mobile floating contact bar ---- */
-  (function () {
-    if (document.querySelector('.float-cta')) return;
-    var ph = (C.brand && C.brand.phone) || '';
-    var digits = String(ph).replace(/[^0-9+]/g, '');
-    var wa = digits ? 'https://wa.me/' + digits.replace(/^\+/, '') : '';
-    var bar = document.createElement('div');
-    bar.className = 'float-cta';
-    bar.innerHTML = (wa ? '<a class="f-wa" href="' + wa + '" target="_blank" rel="noopener">واتساب</a>' : '') +
-      (digits ? '<a class="f-tel" href="tel:' + digits + '">اتصلي</a>' : '') +
-      '<a class="f-book" href="contact.html#booking">احجزي</a>';
-    document.body.appendChild(bar);
-  })();
 })();
