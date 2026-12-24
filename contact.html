@@ -79,29 +79,34 @@
   <div class="wrap">
     <div class="section-head">
       <div class="kicker">الحجز</div>
-      <h2>احجزي ميعادك في ٤ خطوات</h2>
-      <p class="sub">اختاري الخدمة، بعدها اليوم، بعدها الساعة، وبعدها بياناتك — كل خطوة بتفتح اللي بعدها.</p>
+      <h2>احجزي ميعادك في ٥ خطوات</h2>
+      <p class="sub">اختاري الفرع، بعدها الخدمة، بعدها اليوم والساعة، وبعدها بياناتك — كل خطوة بتفتح اللي بعدها.</p>
     </div>
     <div class="book-card">
       <div class="bs" id="bsWrap">
-        <div class="bs-prog" id="bsProg"><i></i><i></i><i></i><i></i></div>
+        <div class="bs-prog" id="bsProg"><i></i><i></i><i></i><i></i><i></i></div>
         <section class="bs-step" data-step="1">
-          <h3 class="bs-h"><b>١</b>اختاري الخدمة</h3>
-          <div class="bs-chips" id="bsSvc"><button class="bs-chip" type="button" data-svc="haircut"><b>قص وتصفيف</b><span>45 د · 175 ج.م</span></button><button class="bs-chip" type="button" data-svc="color"><b>صبغة</b><span>90 د · 400 ج.م</span></button><button class="bs-chip" type="button" data-svc="keratin"><b>بروتين وكيراتين</b><span>120 د · 700 ج.م</span></button><button class="bs-chip" type="button" data-svc="makeup"><b>مكياج مناسبات</b><span>60 د · 350 ج.م</span></button><button class="bs-chip" type="button" data-svc="nails"><b>مانيكير وباديكير</b><span>60 د · 200 ج.م</span></button><button class="bs-chip" type="button" data-svc="facial"><b>تنظيف بشرة</b><span>45 د · 250 ج.م</span></button></div>
+          <h3 class="bs-h"><b>١</b>اختاري الفرع</h3>
+          <div class="bs-chips" id="bsBranch"><button class="bs-chip bs-branch" type="button" data-branch="tanta-main"><b>همسة — الفرع الرئيسي</b><span>شارع البحر، طنطا</span></button><button class="bs-chip bs-branch" type="button" data-branch="tanta-saeed"><b>همسة — فرع سعيد</b><span>شارع سعيد، طنطا</span></button></div>
         </section>
         <section class="bs-step lock" data-step="2">
-          <h3 class="bs-h"><b>٢</b>اختاري اليوم</h3>
+          <h3 class="bs-h"><b>٢</b>اختاري الخدمة</h3>
+          <p class="bs-lockmsg">اختاري الفرع الأول.</p>
+          <div class="bs-chips" id="bsSvc"><button class="bs-chip" type="button" data-svc="haircut"><b>قص وتصفيف</b><span>45 د · 175 ج.م</span></button><button class="bs-chip" type="button" data-svc="color"><b>صبغة</b><span>90 د · 400 ج.م</span></button><button class="bs-chip" type="button" data-svc="keratin"><b>بروتين وكيراتين</b><span>120 د · 700 ج.م</span></button><button class="bs-chip" type="button" data-svc="makeup"><b>مكياج مناسبات</b><span>60 د · 350 ج.م</span></button><button class="bs-chip" type="button" data-svc="nails"><b>مانيكير وباديكير</b><span>60 د · 200 ج.م</span></button><button class="bs-chip" type="button" data-svc="facial"><b>تنظيف بشرة</b><span>45 د · 250 ج.م</span></button></div>
+        </section>
+        <section class="bs-step lock" data-step="3">
+          <h3 class="bs-h"><b>٣</b>اختاري اليوم</h3>
           <p class="bs-lockmsg">اختاري الخدمة الأول.</p>
           <div class="bs-dates" id="bsDates"></div>
         </section>
-        <section class="bs-step lock" data-step="3">
-          <h3 class="bs-h"><b>٣</b>اختاري الساعة</h3>
+        <section class="bs-step lock" data-step="4">
+          <h3 class="bs-h"><b>٤</b>اختاري الساعة</h3>
           <p class="bs-lockmsg">اختاري اليوم الأول عشان تبان المواعيد الفاضية.</p>
           <div class="bs-times" id="bsTimes"></div>
           <div class="bs-empty" id="bsTimesNote" hidden></div>
         </section>
-        <section class="bs-step lock" data-step="4">
-          <h3 class="bs-h"><b>٤</b>بياناتك</h3>
+        <section class="bs-step lock" data-step="5">
+          <h3 class="bs-h"><b>٥</b>بياناتك</h3>
           <p class="bs-lockmsg">اختاري الساعة الأول.</p>
           <div class="bs-fields">
             <input class="bs-in" id="bsName" type="text" autocomplete="name" placeholder="الاسم" disabled>
@@ -111,6 +116,7 @@
         <div class="bs-err" id="bsErr"></div>
         <button class="btn btn-main bs-submit" type="button" id="bsGo" disabled>تأكيد الحجز</button>
         <div class="bs-hint">الحجز مجاني والدفع في الصالون.</div>
+      </div>
       </div>
       <noscript><p class="book-loading">الحجز أونلاين محتاج تفعيل الجافاسكريبت. <a href="https://wa.me/201060594850">احجزي على واتساب</a></p></noscript>
     </div>
@@ -139,6 +145,6 @@
 </footer>
 <script src="https://salon-booking-api.bunyandigital.workers.dev/api/content.js?callback=__salonContent"></script>
 <script src="assets/salon.js?v=18"></script>
-<script src="assets/booking.js?v=20261224g" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
+<script src="assets/booking.js?v=20261224h" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
 </body>
 </html>
