@@ -78,7 +78,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       <div class="grid" id="stats"></div>
       <div class="card">
         <div class="row"><b>تنظيف الحجوزات القديمة</b><span class="pill" id="retPill"></span></div>
-        <p class="note">بيمسح الحجوزات الأقدم من المدة المحددة وينقلها لتاب «المحذوف»، عشان قاعدة البيانات متكبرش لوحدها. بيشتغل كمان تلقائيًا مرة كل يوم.</p>
+        <p class="note">بيمسح الحجوزات الأقدم من المدة المحددة وينقلها لتاب «المحذوف»، عشان قاعدة البيانات متكبرش لوحدها. لو التنظيف التلقائي شغّال، بيحصل كمان لوحده مرة كل يوم.</p>
         <div class="bar" style="margin-top:10px"><button id="cleanup">امسح القديم</button><button class="ghost" id="refresh">تحديث</button><button class="ghost" id="out">خروج</button></div>
         <div class="err hide" id="homeErr"></div>
       </div>
@@ -112,12 +112,22 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
 
     <div id="tab-settings" class="hide">
       <div class="card">
-        <b>مدة الاحتفاظ بالحجوزات</b>
-        <p class="note">الحجوزات الأقدم من كده بتتنقل تلقائيًا لتاب «المحذوف».</p>
-        <div class="f2" style="margin-top:8px">
-          <input id="retInput" type="number" min="1" max="3650" step="1">
-          <button id="retSave">حفظ المدة</button>
+        <b>التنظيف التلقائي</b>
+        <p class="note">مقفول من الأول. لو شغّلتيه، الحجوزات الأقدم من المدة بتتنقل لوحدها لتاب «المحذوف» مرة كل يوم.</p>
+        <div class="row" style="margin-top:8px">
+          <label class="meta" for="autoOn">شغّل التنظيف التلقائي</label>
+          <input id="autoOn" type="checkbox" style="width:auto">
         </div>
+        <div style="margin-top:10px">
+          <label class="meta">المدة</label>
+          <select id="retSelect" style="margin-top:6px">
+            <option value="90">٣ شهور</option>
+            <option value="180">٦ شهور</option>
+            <option value="365">١٢ شهر</option>
+          </select>
+        </div>
+        <div style="margin-top:12px"><button id="retSave">حفظ الإعدادات</button></div>
+        <div class="note" id="setState"></div>
         <div class="err hide" id="setErr"></div>
       </div>
     </div>
@@ -144,6 +154,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
   var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
   function dayLabel(d) { var x = new Date(d + 'T00:00:00Z'); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + '/' + (x.getUTCMonth() + 1); }
   function kb(n) { return (Math.round(n / 1024)) + ' ك.ب'; }
+  function months(d) { var m = Math.round(d / 30); return m >= 12 ? '١٢ شهر' : m >= 6 ? '٦ شهور' : '٣ شهور'; }
   function err(el, msg) { var e = $(el); if (!e) return; e.textContent = msg || ''; e.className = msg ? 'err' : 'err hide'; }
 
   /* ---------- login ---------- */
@@ -184,7 +195,15 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     api('/api/admin/content?key=services').then(function (r) { if (r.ok) { state.services = r.body.items || []; renderServices(); renderTrashServices(); } });
     api('/api/admin/content?key=gallery').then(function (r) { if (r.ok) { state.gallery = r.body.items || []; renderImages(); renderTrashImages(); } });
     api('/api/admin/media?scope=archived').then(function (r) { if (r.ok) { state.archivedMedia = r.body.items || []; renderTrashImages(); } });
-    api('/api/admin/settings').then(function (r) { if (r.ok) { $('#retInput').value = r.body.retention_days; $('#retPill').textContent = r.body.retention_days + ' يوم'; } });
+    api('/api/admin/settings').then(function (r) {
+      if (!r.ok) return;
+      var days = r.body.retention_days, on = !!r.body.auto_archive_enabled;
+      state.settings = { days: days, on: on };
+      $('#autoOn').checked = on;
+      if ([].some.call($('#retSelect').options, function (o) { return Number(o.value) === days; })) $('#retSelect').value = String(days);
+      $('#retPill').textContent = on ? ('تلقائي · ' + months(days)) : 'مقفول';
+      $('#setState').textContent = on ? ('شغّال — ' + months(days)) : 'مقفول — الحجوزات مش بتتنقل لوحدها';
+    });
   }
 
   function renderStats() {
@@ -368,10 +387,15 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     });
   };
   $('#retSave').onclick = function () {
-    var d = Number($('#retInput').value) || 30;
-    api('/api/admin/settings', { body: { retention_days: d } }).then(function (r) {
-      if (r.ok) { toast('اتحفظت المدة'); $('#retPill').textContent = r.body.retention_days + ' يوم'; }
-      else err('#setErr', 'فشل الحفظ');
+    var d = Number($('#retSelect').value) || 90;
+    var on = $('#autoOn').checked;
+    api('/api/admin/settings', { body: { retention_days: d, auto_archive_enabled: on } }).then(function (r) {
+      if (r.ok) {
+        toast('اتحفظت الإعدادات');
+        $('#retPill').textContent = r.body.auto_archive_enabled ? ('تلقائي · ' + months(r.body.retention_days)) : 'مقفول';
+        $('#setState').textContent = r.body.auto_archive_enabled ? ('شغّال — ' + months(r.body.retention_days)) : 'مقفول — الحجوزات مش بتتنقل لوحدها';
+        err('#setErr', '');
+      } else err('#setErr', 'فشل الحفظ');
     });
   };
 
