@@ -129,6 +129,44 @@
   </div>
 </section>
 
+<section class="section" id="offersSec" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">عروض</div>
+      <h2>عروض شغالة دلوقتي</h2>
+    </div>
+    <div id="offersGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px"></div>
+  </div>
+</section>
+<script>
+(function () {
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function render() {
+    var list = (window.__salonContent && window.__salonContent.offers) || [];
+    var sec = document.getElementById('offersSec');
+    var grid = document.getElementById('offersGrid');
+    if (!sec || !grid) return;
+    if (!list.length) { sec.hidden = true; grid.innerHTML = ''; return; }
+    grid.innerHTML = list.map(function (o) {
+      var prices = (o.price_before ? '<s style="color:#7B6A70;font-size:15px">' + esc(o.price_before) + ' ج.م</s> ' : '')
+        + '<b style="font-size:21px;color:#6B3A4A">' + esc(o.price_after) + ' ج.م</b>';
+      var branch = o.branch ? '<div style="font-size:13px;color:#7B6A70;margin-top:4px">' + esc(o.branch) + '</div>' : '';
+      var until = o.end_date ? '<div style="font-size:12.5px;color:#7B6A70;margin-top:2px">العرض لحد ' + esc(o.end_date) + '</div>' : '';
+      return '<article style="background:#fff;border:1px solid #E7DAD5;border-radius:18px;padding:16px;text-align:right">'
+        + '<h3 style="margin:0 0 6px;font-size:18px">' + esc(o.title) + '</h3>'
+        + (o.desc ? '<p style="margin:0 0 10px;color:#5C4B52;font-size:14px;line-height:1.75">' + esc(o.desc) + '</p>' : '')
+        + '<div>' + prices + '</div>' + branch + until
+        + '<a href="#booking" style="display:inline-block;margin-top:12px;background:#6B3A4A;color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;text-decoration:none;font-size:14px">احجزي العرض</a>'
+        + '</article>';
+    }).join('');
+    sec.hidden = false;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+})();
+</script>
+
 <section class="section">
   <div class="wrap">
     <div class="section-head">
