@@ -40,7 +40,7 @@
 
   /* ---- styles (kept tiny and scoped to this widget) ---- */
   var css = ''
-    + '.bs{display:grid; gap:14px; min-width:0}'
+    + '.bs{display:grid; gap:14px; min-width:0; width:100%; max-width:100%}'
     + '.bs *{box-sizing:border-box}'
     + '.bs-label{font-size:13px; font-weight:700; color:var(--plum,#6B3A4A); margin-bottom:6px; display:block}'
     + '.bs-chips{display:flex; flex-wrap:wrap; gap:8px; min-width:0}'
@@ -51,7 +51,7 @@
     + '.bs-chip.on{background:var(--plum,#6B3A4A); border-color:var(--plum,#6B3A4A); color:#fff}'
     + '.bs-chip.on span{color:rgba(255,255,255,.8)}'
     + '.bs-chip:disabled{opacity:.45; cursor:default}'
-    + '.bs-dates{display:flex; gap:8px; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none}'
+    + '.bs-dates{display:flex; gap:8px; max-width:100%; overflow-x:auto; padding-bottom:4px; -webkit-overflow-scrolling:touch; scrollbar-width:none}'
     + '.bs-dates::-webkit-scrollbar{display:none}'
     + '.bs-dates .bs-chip{flex:0 0 auto; min-width:74px}'
     + '.bs-times{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px}'
