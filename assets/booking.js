@@ -147,6 +147,13 @@ function normPhone(v) {
   }
   function isClosed(d) { return !cfg || !cfg.hours ? false : !cfg.hours[String(d.getDay())]; }
 
+  function setDayHint() {
+    var step = document.querySelector('.bs-step[data-step="3"]');
+    var msg = step && step.querySelector('.bs-lockmsg');
+    if (!msg) return;
+    msg.textContent = (currentSvc() && !el.dates.children.length) ? 'بنجهّز الأيام…' : 'اختاري الخدمة الأول.';
+  }
+
   function renderDates() {
     el.dates.innerHTML = '';
     dayList().forEach(function (d) {
@@ -162,6 +169,7 @@ function normPhone(v) {
       });
       el.dates.appendChild(b);
     });
+    setDayHint();
   }
 
   function loadTimes() {
@@ -211,6 +219,7 @@ function normPhone(v) {
     var msg = 'حجز ميعاد — ' + salon + '\n'
       + 'الاسم: ' + b.name + '\nالموبايل: ' + b.phone + '\n'
       + 'الخدمة: ' + b.service + ' (' + b.minutes + ' دقيقة)\n'
+      + (b.branchName ? 'الفرع: ' + b.branchName + '\n' : '')
       + 'الميعاد: ' + when + '\nالسعر: ' + b.price + ' ج.م\n'
       + 'رقم الحجز: ' + body.code;
     var waNum = String((C.brand && C.brand.whatsapp) || '').replace(/[^0-9]/g, '');
@@ -221,7 +230,7 @@ function normPhone(v) {
       var sumEl = document.getElementById('bsDoneSum');
       var waEl = document.getElementById('bsDoneWa');
       if (codeEl) codeEl.textContent = body.code;
-      if (sumEl) sumEl.innerHTML = esc(b.service) + ' · ' + esc(when) + '<br>' + b.minutes + ' دقيقة · ' + b.price + ' ج.م';
+      if (sumEl) sumEl.innerHTML = esc(b.service) + (b.branchName ? ' · ' + esc(b.branchName) : '') + '<br>' + esc(when) + '<br>' + b.minutes + ' دقيقة · ' + b.price + ' ج.م';
       if (waEl) waEl.setAttribute('href', 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg));
       el.wrap.classList.add('done');
       done.hidden = false;
