@@ -254,10 +254,15 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     $('#svcCount').textContent = act.length + ' خدمة';
     $('#svcList').innerHTML = act.map(function (s) {
       return '<div class="card" data-svc="' + esc(s.id) + '">'
-        + '<div class="f3"><input data-f="name" value="' + esc(s.name) + '" placeholder="اسم الخدمة">'
+        + '<div class="row" style="align-items:flex-start;gap:10px">'
+        + '<div class="thumb" style="width:104px;flex:0 0 auto;margin:0"><img src="' + esc(s.image || '') + '" alt="" style="aspect-ratio:1/1">'
+        + '<div class="acts" style="padding:6px"><button class="ghost" data-picksvc="' + esc(s.id) + '" style="padding:5px 8px;font-size:12px">صورة الخدمة</button></div></div>'
+        + '<div style="flex:1;min-width:0"><div class="f3"><input data-f="name" value="' + esc(s.name) + '" placeholder="اسم الخدمة">'
         + '<input data-f="price" type="number" value="' + (s.price || 0) + '" placeholder="السعر">'
         + '<input data-f="minutes" type="number" value="' + (s.minutes || 30) + '" placeholder="الدقايق"></div>'
         + '<textarea data-f="desc" placeholder="وصف قصير" style="margin-top:8px">' + esc(s.desc || '') + '</textarea>'
+        + (s.image ? '' : '<div class="note" style="color:#B03A48">ناقصها صورة — هتظهر بأيقونة الحرف لحد ما تضيفي صورة.</div>')
+        + '</div></div>'
         + '<div class="bar" style="margin:10px 0 0"><button data-save="' + esc(s.id) + '">حفظ</button>'
         + '<button class="danger" data-archsvc="' + esc(s.id) + '">حذف</button></div></div>';
     }).join('') || '<div class="empty">مفيش خدمات.</div>';
@@ -390,6 +395,12 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       if (!confirm('مسح نهائي؟ مفيش رجوع.')) return;
       api('/api/admin/booking/purge', { body: { code: t.dataset.purge } }).then(function () { loadAll(); });
     }
+    if (t.dataset.picksvc) {
+      var sid = t.dataset.picksvc;
+      pickImage(function (url) {
+        saveServices(state.services.map(function (s) { return s.id === sid ? Object.assign({}, s, { image: url }) : s; }), 'اتحفظت صورة الخدمة');
+      });
+    }
     if (t.dataset.archsvc) {
       if (!confirm('تحذف الخدمة؟ هتروح تاب «المحذوف» ومش هتظهر في الموقع.')) return;
       var items = state.services.map(function (s) { return s.id === t.dataset.archsvc ? Object.assign({}, s, { archived: true }) : s; });
@@ -408,6 +419,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       var items2 = state.services.map(function (s) {
         if (s.id !== t.dataset.save) return s;
         return Object.assign({}, s, {
+          image: s.image || '',
           name: card.querySelector('[data-f=name]').value.trim(),
           price: Number(card.querySelector('[data-f=price]').value) || 0,
           minutes: Number(card.querySelector('[data-f=minutes]').value) || 30,
@@ -579,7 +591,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
   $('#addCase').onclick = function () {
     var id = 'c-' + Math.random().toString(36).slice(2, 7);
     var first = (state.services || []).filter(function (s) { return !s.archived; })[0];
-    saveCases(state.cases.concat([{ id: id, before_image: '', after_image: '', service: first ? first.id : '', desc: '', sessions: 1, consent_name: '', consent_date: '', paused: false, archived: false }]), 'اتضافت حالة — كمّلي الصور والموافقة');
+    saveCases(state.cases.concat([{ id: id, before_image: '', after_image: '', service: first ? first.id : '', desc: '', sessions: 1, consent_name: '', consent_date: '', paused: true, archived: false }]), 'اتضافت حالة (مسودة) — كمّلي الصور والموافقة');
   };
 
   $('#addOffer').onclick = function () {
