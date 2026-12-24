@@ -27,7 +27,7 @@
 <meta name="twitter:image" content="https://bunyandigital.github.io/demo-salon-booking/og-cover.jpg">
 <link rel="preload" href="assets/fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/amiri-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=13">
+<link rel="stylesheet" href="assets/style.css?v=14">
 
 </head>
 <body>
@@ -54,18 +54,23 @@
   <div class="wrap">
     <div class="contact-grid">
       <div class="cbox">
-        <h3>العنوان</h3>
-        <p data-cms="brand.address">شارع البحر، طنطا</p>
-        <p><a data-map-link href="https://maps.google.com/?q=طنطا" target="_blank" rel="noopener">افتحي الموقع على الخريطة</a></p>
+        <h3>الفروع</h3>
+        <p><b>همسة — الفرع الرئيسي</b><br>
+        <span data-cms="brand.address">شارع البحر، طنطا</span><br>
+        <a data-map-link href="https://maps.google.com/?q=طنطا" target="_blank" rel="noopener">افتحي الموقع على الخريطة</a></p>
+        <p style="margin-top:12px"><b>همسة — فرع سعيد</b><br>
+        شارع سعيد، طنطا<br>
+        <a href="https://maps.google.com/?q=%D8%B4%D8%A7%D8%B1%D8%B9+%D8%B3%D8%B9%D9%8A%D8%AF+%D8%B7%D9%86%D8%B7%D8%A7" target="_blank" rel="noopener">افتحي الموقع على الخريطة</a></p>
       </div>
       <div class="cbox">
         <h3>واتساب وتليفون</h3>
-        <p><a data-phone-link href="tel:"><span data-cms="brand.phone">01000000000</span></a></p>
-        <p><a data-wa-link href="https://wa.me/" target="_blank" rel="noopener">كلّمينا على واتساب</a></p>
+        <p><a data-phone-link href="tel:01060594850"><span data-cms="brand.phone">01060594850</span></a></p>
+        <p><a data-wa-link href="https://wa.me/201060594850" target="_blank" rel="noopener">كلّمينا على واتساب</a></p>
       </div>
       <div class="cbox">
         <h3>مواعيد العمل</h3>
-        <dl data-hours><dt>السبت</dt><dd>10 ص – 8 م</dd><dt>الأحد</dt><dd>10 ص – 8 م</dd><dt>الاثنين</dt><dd>10 ص – 8 م</dd><dt>الثلاثاء</dt><dd>10 ص – 8 م</dd><dt>الأربعاء</dt><dd>10 ص – 8 م</dd><dt>الخميس</dt><dd>10 ص – 8 م</dd><dt>الجمعة</dt><dd>2 م – 6 م</dd></dl>
+        <p class="meta" style="margin-bottom:10px">اختاري الفرع في الحجز عشان يبانلك عنوانه ومواعيده.</p>
+        <dl data-hours><dt>السبت</dt><dd>10 ص – 9 م</dd><dt>الأحد</dt><dd>10 ص – 9 م</dd><dt>الاثنين</dt><dd>10 ص – 9 م</dd><dt>الثلاثاء</dt><dd>10 ص – 9 م</dd><dt>الأربعاء</dt><dd>10 ص – 9 م</dd><dt>الخميس</dt><dd>10 ص – 9 م</dd><dt>الجمعة</dt><dd>2 م – 9 م</dd></dl>
       </div>
       <div class="cbox">
         <h3>قبل ما تيجي</h3>
@@ -116,6 +121,17 @@
         <div class="bs-err" id="bsErr"></div>
         <button class="btn btn-main bs-submit" type="button" id="bsGo" disabled>تأكيد الحجز</button>
         <div class="bs-hint">الحجز مجاني والدفع في الصالون.</div>
+        <div class="bs-ok" id="bsDone" hidden>
+          <div class="tick">✓</div>
+          <h3>تم الحجز</h3>
+          <div class="code" id="bsDoneCode"></div>
+          <div class="sum" id="bsDoneSum"></div>
+          <p class="bs-note">الطلب بيوصلك على واتساب ومعاه رقم الحجز.</p>
+          <div class="acts">
+            <a class="btn btn-main" id="bsDoneWa" target="_blank" rel="noopener" href="https://wa.me/201060594850">ابعتي الحجز على واتساب</a>
+            <button class="again" type="button" id="bsAgain">احجزي ميعاد تاني</button>
+          </div>
+        </div>
       </div>
       </div>
       <noscript><p class="book-loading">الحجز أونلاين محتاج تفعيل الجافاسكريبت. <a href="https://wa.me/201060594850">احجزي على واتساب</a></p></noscript>
@@ -135,8 +151,8 @@
       </div>
       <div>
         <b>تواصل</b>
-        <p><a data-phone-link href="tel:"><span data-cms="brand.phone">01000000000</span></a><br>
-        <a data-wa-link href="https://wa.me/"><span data-cms="brand.whatsapp">واتساب</span></a></p>
+        <p><a data-phone-link href="tel:01060594850"><span data-cms="brand.phone">01060594850</span></a><br>
+        <a data-wa-link href="https://wa.me/201060594850"><span data-cms="brand.whatsapp">واتساب</span></a></p>
         <p data-cms="brand.address">طنطا</p>
       </div>
     </div>
@@ -145,6 +161,6 @@
 </footer>
 <script src="https://salon-booking-api.bunyandigital.workers.dev/api/content.js?callback=__salonContent"></script>
 <script src="assets/salon.js?v=18"></script>
-<script src="assets/booking.js?v=20261224h" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
+<script src="assets/booking.js?v=20261224j" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
 </body>
 </html>
