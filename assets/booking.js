@@ -17,6 +17,7 @@
   var wdLong = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' });
   var mdLong = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long' });
 
+  function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function pad(n) { return n < 10 ? '0' + n : '' + n; }
   function keyOf(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
   function label12(m) {
@@ -76,6 +77,14 @@
   var ld0 = card.querySelector('.book-loading');
   if (ld0 && ld0.parentNode) ld0.parentNode.removeChild(ld0);
 
+function normPhone(v) {
+  var s = String(v == null ? '' : v).replace(/[\s\-\(\)\.\u00A0\u200F]/g, '');
+  if (s.charAt(0) === '+') s = s.slice(1);
+  if (/^00\d+$/.test(s)) s = s.slice(2);
+  if (/^20\d{10}$/.test(s)) s = s.slice(2);
+  if (/^1[0125]\d{8}$/.test(s)) s = '0' + s;
+  return s.replace(/[^0-9]/g, '');
+}
   var el = {
     branch: document.getElementById('bsBranch'),
     svc: document.getElementById('bsSvc'),
@@ -121,7 +130,7 @@
   function refreshGo() {
     var svc = currentSvc();
     var name = el.name.value.trim();
-    var phone = el.phone.value.replace(/[^0-9]/g, '');
+    var phone = normPhone(el.phone.value);
     el.go.disabled = !(svc && state.date && state.time != null && name.length >= 2 && /^01[0125][0-9]{8}$/.test(phone));
   }
 
@@ -206,21 +215,18 @@
       + 'رقم الحجز: ' + body.code;
     var waNum = String((C.brand && C.brand.whatsapp) || '').replace(/[^0-9]/g, '');
 
-    card.innerHTML = ''
-      + '<div class="bs-ok">'
-      + '  <div class="tick">✓</div>'
-      + '  <h3>تم الحجز</h3>'
-      + '  <div class="code">' + body.code + '</div>'
-      + '  <div class="sum">' + b.service + ' · ' + when + '<br>' + b.minutes + ' دقيقة · ' + b.price + ' ج.م</div>'
-      + '  <div class="acts">'
-      + '    <a class="btn btn-main" target="_blank" rel="noopener" href="https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg) + '">ابعتي الحجز على واتساب</a>'
-      + '    <button class="again" type="button" id="bsAgain">احجزي ميعاد تاني</button>'
-      + '  </div>'
-      + '</div>';
-    document.getElementById('bsAgain').addEventListener('click', function () {
-      state = { svc: null, date: null, time: null };
-      location.reload();
-    });
+    var done = document.getElementById('bsDone');
+    if (done) {
+      var codeEl = document.getElementById('bsDoneCode');
+      var sumEl = document.getElementById('bsDoneSum');
+      var waEl = document.getElementById('bsDoneWa');
+      if (codeEl) codeEl.textContent = body.code;
+      if (sumEl) sumEl.innerHTML = esc(b.service) + ' · ' + esc(when) + '<br>' + b.minutes + ' دقيقة · ' + b.price + ' ج.م';
+      if (waEl) waEl.setAttribute('href', 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg));
+      el.wrap.classList.add('done');
+      done.hidden = false;
+      if (done.scrollIntoView) done.scrollIntoView({ block: 'center' });
+    }
     refreshNext();
   }
 
@@ -229,9 +235,9 @@
   el.go.addEventListener('click', function () {
     var svc = currentSvc();
     var name = el.name.value.trim();
-    var phone = el.phone.value.replace(/[^0-9]/g, '');
+    var phone = normPhone(el.phone.value);
     if (name.length < 2) { fail('اكتبي اسمك من فضلك.'); return; }
-    if (!/^01[0125][0-9]{8}$/.test(phone)) { fail('رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.'); return; }
+    if (!/^01[0125][0-9]{8}$/.test(phone)) { fail('رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — وممكن تكتبيه بـ +20 أو 0020.'); return; }
     clearErr();
     el.go.disabled = true;
     var old = el.go.textContent;
@@ -360,6 +366,16 @@
         syncSteps();
         refreshGo();
       });
+    });
+
+    var again = document.getElementById('bsAgain');
+    if (again) again.addEventListener('click', function () {
+      state = { branch: state.branch, svc: null, date: null, time: null };
+      var d = document.getElementById('bsDone'); if (d) d.hidden = true;
+      el.wrap.classList.remove('done');
+      clearErr();
+      renderDates(); loadTimes(); syncSteps(); refreshGo();
+      window.scrollTo({ top: el.wrap.getBoundingClientRect().top + window.pageYOffset - 80, behavior: 'smooth' });
     });
 
     renderDates();
