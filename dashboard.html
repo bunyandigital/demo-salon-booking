@@ -69,6 +69,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     <div class="tabs" id="tabs">
       <button data-tab="home" class="on">نظرة عامة</button>
       <button data-tab="bookings">الحجوزات</button>
+      <button data-tab="branches">الفروع</button>
       <button data-tab="services">الخدمات</button>
       <button data-tab="images">الصور</button>
       <button data-tab="offers">العروض</button>
@@ -88,8 +89,16 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     </div>
 
     <div id="tab-bookings" class="hide">
-      <div class="row" style="margin-bottom:8px"><span class="meta" id="bookCount"></span></div>
+      <div class="row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap">
+        <select id="bookBranch" style="max-width:220px"><option value="">كل الفروع</option></select>
+        <span class="meta" id="bookCount"></span>
+      </div>
       <div id="bookList"></div>
+    </div>
+
+    <div id="tab-branches" class="hide">
+      <div class="bar"><button id="addBranch">+ فرع جديد</button><span class="meta" id="branchCount"></span></div>
+      <div id="branchList"></div>
     </div>
 
     <div id="tab-services" class="hide">
@@ -153,7 +162,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
   var API = 'https://salon-booking-api.bunyandigital.workers.dev';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var token = '';
-  var state = { tab: 'home', bookings: [], services: [], gallery: [], offers: [], cases: [], media: [], archivedBookings: [], archivedMedia: [], overview: null, settings: null };
+  var state = { tab: 'home', bookings: [], services: [], gallery: [], offers: [], cases: [], media: [], archivedBookings: [], branches: [], archivedMedia: [], overview: null, settings: null };
 
     function img(p) { p = String(p || ''); return (p.indexOf('http') === 0 || p.indexOf('data:') === 0) ? p : p.replace(/^\/+/, ''); }
   function phHtml() { return '<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 17"/></svg><span>مفيش صورة</span></div>'; }
@@ -208,7 +217,7 @@ function api(path, opts) {
   /* ---------- loaders ---------- */
   function loadAll() {
     api('/api/admin/overview').then(function (r) { if (r.ok) { state.overview = r.body; renderStats(); } });
-    api('/api/admin/bookings?scope=active').then(function (r) { if (r.ok) { state.bookings = r.body.bookings || []; renderBookings(); } });
+    api('/api/admin/bookings?scope=active').then(function (r) { if (r.ok) { state.bookings = r.body.bookings || []; if (r.body.branches) state.branches = r.body.branches; renderBookings(); renderBranches(); } });
     api('/api/admin/bookings?scope=archived').then(function (r) { if (r.ok) { state.archivedBookings = r.body.bookings || []; renderTrashBookings(); } });
     api('/api/admin/content?key=services').then(function (r) { if (r.ok) { state.services = r.body.items || []; renderServices(); renderTrashServices(); } });
     api('/api/admin/content?key=gallery').then(function (r) { if (r.ok) { state.gallery = r.body.items || []; renderImages(); renderTrashImages(); } });
@@ -242,16 +251,69 @@ function api(path, opts) {
     ].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
   }
 
+  function branchName(id) {
+    var b = (state.branches || []).filter(function (x) { return x.id === id; })[0];
+    return b ? b.name : '';
+  }
+
   function renderBookings() {
-    var list = state.bookings;
+    var sel = $('#bookBranch');
+    if (sel) {
+      var cur = sel.value;
+      sel.innerHTML = '<option value="">كل الفروع</option>' + (state.branches || []).map(function (b) {
+        return '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>';
+      }).join('');
+      sel.value = cur;
+    }
+    var list = state.bookings.filter(function (b) { return !sel || !sel.value || b.branch_id === sel.value; });
     $('#bookCount').textContent = list.length ? list.length + ' حجز' : '';
     $('#bookList').innerHTML = list.length ? list.map(function (b) {
       return '<div class="card"><div class="row"><span><b>' + dayLabel(b.date) + ' — ' + fmt(b.start) + '</b>'
-        + '<div class="meta">' + esc(b.service_name) + ' · ' + b.dur + ' دقيقة · ' + b.price + ' ج.م</div>'
+        + '<div class="meta">' + (branchName(b.branch_id) ? esc(branchName(b.branch_id)) + ' · ' : '') + esc(b.service_name) + ' · ' + b.dur + ' دقيقة · ' + b.price + ' ج.م</div>'
         + '<div class="meta">' + esc(b.name) + ' · <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a></div></span>'
         + '<span class="code">' + esc(b.code) + '</span></div>'
         + '<div class="bar" style="margin:10px 0 0"><button class="danger" data-arch="' + esc(b.code) + '">حذف</button></div></div>';
     }).join('') : '<div class="empty">مفيش حجوزات جاية.</div>';
+  }
+
+  function renderBranches() {
+    var box = $('#branchList');
+    if (!box) return;
+    var list = state.branches || [];
+    $('#branchCount').textContent = list.length ? list.length + ' فرع' : '';
+    box.innerHTML = list.map(function (b) {
+      return '<div class="card" data-branch="' + esc(b.id) + '">'
+        + '<div class="f3"><input data-bf="name" value="' + esc(b.name) + '" placeholder="اسم الفرع">'
+        + '<input data-bf="phone" value="' + esc(b.phone || '') + '" placeholder="التليفون"></div>'
+        + '<input data-bf="address" value="' + esc(b.address || '') + '" placeholder="العنوان" style="margin-top:8px">'
+        + '<input data-bf="map_link" value="' + esc(b.map_link || '') + '" placeholder="لينك الخريطة" style="margin-top:8px">'
+        + '<div class="bar" style="margin:10px 0 0">'
+        + '<button data-savebranch="' + esc(b.id) + '">حفظ</button>'
+        + '<button class="' + (b.active ? 'danger' : 'ghost') + '" data-togglebranch="' + esc(b.id) + '">' + (b.active ? 'إخفاء' : 'إظهار') + '</button>'
+        + (b.active ? '' : '<span class="meta">مخفي — مش هيظهر في صفحة الحجز</span>')
+        + '</div></div>';
+    }).join('') || '<div class="empty">مفيش فروع. اضغطي «+ فرع جديد».</div>';
+  }
+
+  function saveBranch(id, patch) {
+    var cur = (state.branches || []).filter(function (x) { return x.id === id; })[0] || {};
+    var body = {
+      id: id,
+      name: patch.name != null ? patch.name : cur.name,
+      address: patch.address != null ? patch.address : cur.address,
+      phone: patch.phone != null ? patch.phone : cur.phone,
+      map_link: patch.map_link != null ? patch.map_link : cur.map_link,
+      active: patch.active != null ? patch.active : cur.active,
+      sort: cur.sort || 0
+    };
+    return api('/api/admin/branch', { body: { branch: body } }).then(function (r) {
+      if (r.ok) {
+        var i = -1;
+        (state.branches || []).forEach(function (x, k) { if (x.id === id) i = k; });
+        if (i > -1) state.branches[i] = body; else state.branches.push(body);
+        renderBranches(); renderBookings();
+      } else { alert('مش قادرين نحفظ الفرع.'); }
+    });
   }
 
   function renderServices() {
@@ -384,8 +446,32 @@ function api(path, opts) {
   }
 
   /* ---------- actions ---------- */
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'bookBranch') renderBookings();
+  });
   document.addEventListener('click', function (e) {
     var t = e.target.closest('button'); if (!t) return;
+
+    if (t.id === 'addBranch') {
+      var nid = 'branch-' + Date.now().toString(36);
+      state.branches = state.branches || [];
+      state.branches.push({ id: nid, name: '', address: '', phone: '', map_link: '', active: true, sort: state.branches.length });
+      renderBranches();
+      return;
+    }
+    if (t.dataset.savebranch) {
+      var card = t.closest('[data-branch]');
+      var patch = {};
+      card.querySelectorAll('[data-bf]').forEach(function (i) { patch[i.getAttribute('data-bf')] = i.value.trim(); });
+      if (!patch.name) { alert('اسم الفرع مطلوب.'); return; }
+      saveBranch(t.dataset.savebranch, patch).then(function () { toast('اتحفظ الفرع'); });
+      return;
+    }
+    if (t.dataset.togglebranch) {
+      var cur = (state.branches || []).filter(function (x) { return x.id === t.dataset.togglebranch; })[0] || {};
+      saveBranch(t.dataset.togglebranch, { active: !cur.active }).then(function () { toast(cur.active ? 'الفرع اتخفي' : 'الفرع ظهر'); });
+      return;
+    }
 
     if (t.dataset.arch) {
       if (!confirm('تحذف الحجز ' + t.dataset.arch + '؟ هيروح تاب «المحذوف» والميعاد يرجع متاح.')) return;
