@@ -27,7 +27,7 @@
 <meta name="twitter:image" content="https://bunyandigital.github.io/demo-salon-booking/og-cover.jpg">
 <link rel="preload" href="assets/fonts/tajawal-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/amiri-400-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 
 </head>
 <body>
@@ -83,7 +83,35 @@
       <p class="sub">اختاري الخدمة، بعدها اليوم، بعدها الساعة، وبعدها بياناتك — كل خطوة بتفتح اللي بعدها.</p>
     </div>
     <div class="book-card">
-      <p class="book-loading">بنحمّل المواعيد…</p>
+      <div class="bs" id="bsWrap">
+        <div class="bs-prog" id="bsProg"><i></i><i></i><i></i><i></i></div>
+        <section class="bs-step" data-step="1">
+          <h3 class="bs-h"><b>١</b>اختاري الخدمة</h3>
+          <div class="bs-chips" id="bsSvc"><button class="bs-chip" type="button" data-svc="haircut"><b>قص وتصفيف</b><span>45 د · 175 ج.م</span></button><button class="bs-chip" type="button" data-svc="color"><b>صبغة</b><span>90 د · 400 ج.م</span></button><button class="bs-chip" type="button" data-svc="keratin"><b>بروتين وكيراتين</b><span>120 د · 700 ج.م</span></button><button class="bs-chip" type="button" data-svc="makeup"><b>مكياج مناسبات</b><span>60 د · 350 ج.م</span></button><button class="bs-chip" type="button" data-svc="nails"><b>مانيكير وباديكير</b><span>60 د · 200 ج.م</span></button><button class="bs-chip" type="button" data-svc="facial"><b>تنظيف بشرة</b><span>45 د · 250 ج.م</span></button></div>
+        </section>
+        <section class="bs-step lock" data-step="2">
+          <h3 class="bs-h"><b>٢</b>اختاري اليوم</h3>
+          <p class="bs-lockmsg">اختاري الخدمة الأول.</p>
+          <div class="bs-dates" id="bsDates"></div>
+        </section>
+        <section class="bs-step lock" data-step="3">
+          <h3 class="bs-h"><b>٣</b>اختاري الساعة</h3>
+          <p class="bs-lockmsg">اختاري اليوم الأول عشان تبان المواعيد الفاضية.</p>
+          <div class="bs-times" id="bsTimes"></div>
+          <div class="bs-empty" id="bsTimesNote" hidden></div>
+        </section>
+        <section class="bs-step lock" data-step="4">
+          <h3 class="bs-h"><b>٤</b>بياناتك</h3>
+          <p class="bs-lockmsg">اختاري الساعة الأول.</p>
+          <div class="bs-fields">
+            <input class="bs-in" id="bsName" type="text" autocomplete="name" placeholder="الاسم" disabled>
+            <input class="bs-in" id="bsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="الموبايل 01xxxxxxxxx" disabled>
+          </div>
+        </section>
+        <div class="bs-err" id="bsErr"></div>
+        <button class="btn btn-main bs-submit" type="button" id="bsGo" disabled>تأكيد الحجز</button>
+        <div class="bs-hint">الحجز مجاني والدفع في الصالون.</div>
+      </div>
       <noscript><p class="book-loading">الحجز أونلاين محتاج تفعيل الجافاسكريبت. <a href="https://wa.me/201060594850">احجزي على واتساب</a></p></noscript>
     </div>
   </div>
@@ -111,6 +139,6 @@
 </footer>
 <script src="https://salon-booking-api.bunyandigital.workers.dev/api/content.js?callback=__salonContent"></script>
 <script src="assets/salon.js?v=18"></script>
-<script src="assets/booking.js?v=20261224f" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
+<script src="assets/booking.js?v=20261224g" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
 </body>
 </html>
