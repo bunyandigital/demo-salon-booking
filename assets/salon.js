@@ -150,7 +150,7 @@
             '<span class="dur">' + num(sv.minutes, 45) + ' دقيقة</span></div>' +
           '<p>' + esc(sv.desc) + '</p>' +
           '<div class="svc-foot"><div class="price">' + num(sv.price, 0) + ' <small>ج.م</small></div>' +
-            '<a class="pick" href="contact.html#booking">احجزي</a></div>' +
+            '<a class="pick" href="' + bookHref() + '">احجزي</a></div>' +
         '</div></article>';
     });
     grid.innerHTML = html;
@@ -279,20 +279,22 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 
+/* booking link: stay on the page when it has the booking section, otherwise go to the contact page */
+  function bookHref() { return document.getElementById('booking') ? '#booking' : 'contact.html#booking'; }
 /* v7: desktop header CTA + mobile sticky booking bar (hidden while the booking widget is on screen) */
 (function () {
   var topIn = document.querySelector('.top-in');
   if (topIn && !topIn.querySelector('.nav-cta')) {
     var cta = document.createElement('a');
     cta.className = 'nav-cta';
-    cta.href = 'contact.html#booking';
+    cta.href = bookHref();
     cta.textContent = 'احجزي';
     topIn.appendChild(cta);
   }
   if (document.querySelector('.bookbar')) return;
   var bar = document.createElement('div');
   bar.className = 'bookbar';
-  bar.innerHTML = '<a class="bb-main" href="contact.html#booking">احجزي الآن</a>' +
+  bar.innerHTML = '<a class="bb-main" href="' + bookHref() + '">احجزي الآن</a>' +
     '<a class="bb-wa" href="https://wa.me/" aria-label="واتساب"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.94.55 3.75 1.5 5.29L2 22l4.99-1.64a9.8 9.8 0 0 0 5.05 1.4c5.44 0 9.84-4.4 9.84-9.84S17.48 2 12.04 2Zm5.7 13.9c-.24.68-1.4 1.3-1.94 1.35-.54.05-1.02.1-1.96-.24-1.13-.42-3.5-1.5-5.2-4.1-.6-.92-.9-1.72-.9-2.4 0-.7.36-1.24.6-1.5.24-.26.5-.32.7-.32h.5c.16 0 .38-.02.56.42.2.5.68 1.7.74 1.82.06.12.1.26.02.42-.08.16-.3.44-.5.66-.1.1-.28.24-.1.5.18.26.6.96 1.28 1.56.88.8 1.5 1.02 1.76 1.14.26.12.42.1.58-.06.16-.16.66-.76.84-1.02.18-.26.36-.2.6-.12.24.08 1.5.7 1.76.84.26.14.44.2.5.32.06.12.06.68-.18 1.36Z"/></svg></a>';
   document.body.appendChild(bar);
   var waSrc = null, show = false, tries = 0;
