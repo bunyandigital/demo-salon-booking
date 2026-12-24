@@ -70,6 +70,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       <button data-tab="bookings">الحجوزات</button>
       <button data-tab="services">الخدمات</button>
       <button data-tab="images">الصور</button>
+      <button data-tab="offers">العروض</button>
       <button data-tab="trash">المحذوف</button>
       <button data-tab="settings">الإعدادات</button>
     </div>
@@ -102,6 +103,11 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
         <div id="upStatus" class="note"></div>
       </div>
       <div class="thumbs" id="imgList"></div>
+    </div>
+
+    <div id="tab-offers" class="hide">
+      <div class="bar"><button id="addOffer">+ عرض جديد</button><span class="meta" id="offerCount"></span></div>
+      <div id="offerList"></div>
     </div>
 
     <div id="tab-trash" class="hide">
@@ -139,7 +145,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
   var API = 'https://salon-booking-api.bunyandigital.workers.dev';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var token = '';
-  var state = { tab: 'home', bookings: [], services: [], gallery: [], media: [], archivedBookings: [], archivedMedia: [], overview: null };
+  var state = { tab: 'home', bookings: [], services: [], gallery: [], offers: [], media: [], archivedBookings: [], archivedMedia: [], overview: null, settings: null };
 
   function api(path, opts) {
     opts = opts || {};
@@ -182,7 +188,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     var b = e.target.closest('button[data-tab]'); if (!b) return;
     state.tab = b.getAttribute('data-tab');
     [].forEach.call($('#tabs').children, function (x) { x.classList.toggle('on', x === b); });
-    ['home', 'bookings', 'services', 'images', 'trash', 'settings'].forEach(function (t) {
+    ['home', 'bookings', 'services', 'images', 'offers', 'trash', 'settings'].forEach(function (t) {
       $('#tab-' + t).classList.toggle('hide', t !== state.tab);
     });
   };
@@ -195,6 +201,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     api('/api/admin/content?key=services').then(function (r) { if (r.ok) { state.services = r.body.items || []; renderServices(); renderTrashServices(); } });
     api('/api/admin/content?key=gallery').then(function (r) { if (r.ok) { state.gallery = r.body.items || []; renderImages(); renderTrashImages(); } });
     api('/api/admin/media?scope=archived').then(function (r) { if (r.ok) { state.archivedMedia = r.body.items || []; renderTrashImages(); } });
+    api('/api/admin/content?key=offers').then(function (r) { if (r.ok) { state.offers = r.body.items || []; renderOffers(); } });
     api('/api/admin/settings').then(function (r) {
       if (!r.ok) return;
       var days = r.body.retention_days, on = !!r.body.auto_archive_enabled;
@@ -215,6 +222,8 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       ['خدمات محذوفة', o.services.archived],
       ['صور', o.gallery.active],
       ['صور محذوفة', o.gallery.archived],
+      ['عروض شغالة', (o.offers && o.offers.active) || 0],
+      ['عروض موقوفة', (o.offers && o.offers.paused) || 0],
       ['حجم الصور', kb(o.media.bytes)]
     ].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
   }
@@ -252,6 +261,34 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
         + '<div class="cap"><input data-cap="' + esc(g.image) + '" value="' + esc(g.caption || '') + '" placeholder="التعليق"></div>'
         + '<div class="acts"><button data-archimg="' + esc(g.image) + '">حذف</button></div></div>';
     }).join('') || '<div class="empty">مفيش صور.</div>';
+  }
+
+  function offerState(o) {
+    if (o.archived) return 'محذوف';
+    if (o.paused) return 'موقوف';
+    if (o.end_date && o.end_date < new Date().toISOString().slice(0, 10)) return 'خلص';
+    return 'شغال';
+  }
+  function renderOffers() {
+    var list = (state.offers || []).filter(function (o) { return !o.archived; });
+    $('#offerCount').textContent = list.length ? list.length + ' عرض' : '';
+    $('#offerList').innerHTML = list.map(function (o) {
+      var st = offerState(o);
+      var cls = st === 'شغال' ? 'pill' : 'pill bad';
+      return '<div class="card" data-offer="' + esc(o.id) + '">'
+        + '<div class="row"><span class="' + cls + '">' + st + '</span><span class="meta">' + esc(o.branch || '') + '</span></div>'
+        + '<div style="margin-top:8px"><input data-f="title" value="' + esc(o.title) + '" placeholder="عنوان العرض"></div>'
+        + '<div style="margin-top:8px"><textarea data-f="desc" placeholder="وصف العرض">' + esc(o.desc || '') + '</textarea></div>'
+        + '<div class="f3" style="margin-top:8px">'
+        + '<input data-f="price_before" type="number" value="' + (o.price_before || 0) + '" placeholder="السعر قبل">'
+        + '<input data-f="price_after" type="number" value="' + (o.price_after || 0) + '" placeholder="السعر بعد">'
+        + '<input data-f="end_date" type="date" value="' + esc(o.end_date || '') + '"></div>'
+        + '<div class="f2" style="margin-top:8px"><input data-f="branch" value="' + esc(o.branch || '') + '" placeholder="الفرع">'
+        + '<button data-saveoffer="' + esc(o.id) + '">حفظ</button></div>'
+        + '<div class="bar" style="margin:10px 0 0">'
+        + '<button class="ghost" data-pauseoffer="' + esc(o.id) + '">' + (o.paused ? 'شغّل' : 'إيقاف مؤقت') + '</button>'
+        + '<button class="danger" data-archoffer="' + esc(o.id) + '">حذف</button></div></div>';
+    }).join('') || '<div class="empty">مفيش عروض.</div>';
   }
 
   function renderTrashBookings() {
@@ -334,6 +371,31 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       });
       saveServices(items2, 'اتحفظ');
     }
+    if (t.dataset.saveoffer) {
+      var oc = t.closest('[data-offer]');
+      saveOffers(state.offers.map(function (o) {
+        if (o.id !== t.dataset.saveoffer) return o;
+        return Object.assign({}, o, {
+          title: oc.querySelector('[data-f=title]').value.trim(),
+          desc: oc.querySelector('[data-f=desc]').value.trim(),
+          price_before: Number(oc.querySelector('[data-f=price_before]').value) || 0,
+          price_after: Number(oc.querySelector('[data-f=price_after]').value) || 0,
+          end_date: oc.querySelector('[data-f=end_date]').value || '',
+          branch: oc.querySelector('[data-f=branch]').value.trim()
+        });
+      }), 'اتحفظ العرض');
+    }
+    if (t.dataset.pauseoffer) {
+      saveOffers(state.offers.map(function (o) {
+        return o.id === t.dataset.pauseoffer ? Object.assign({}, o, { paused: !o.paused }) : o;
+      }), 'اتغيّرت الحالة');
+    }
+    if (t.dataset.archoffer) {
+      if (!confirm('تحذف العرض؟ هيروح تاب «المحذوف» ويختفي من الموقع.')) return;
+      saveOffers(state.offers.map(function (o) {
+        return o.id === t.dataset.archoffer ? Object.assign({}, o, { archived: true }) : o;
+      }), 'اتحذف');
+    }
     if (t.dataset.archimg) {
       if (!confirm('تحذف الصورة من المعرض؟ هتروح تاب «المحذوف».')) return;
       saveGallery(state.gallery.map(function (g) { return g.image === t.dataset.archimg ? Object.assign({}, g, { archived: true }) : g; }));
@@ -364,6 +426,12 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       if (r.ok) { if (msg) toast(msg); loadAll(); } else alert('مش عارف أحفظ: ' + (r.body.error || r.status));
     });
   }
+  function saveOffers(items, msg) {
+    api('/api/admin/content', { body: { key: 'offers', items: items } }).then(function (r) {
+      if (r.ok) { if (msg) toast(msg); loadAll(); } else alert('مش عارف أحفظ: ' + (r.body.error || r.status));
+    });
+  }
+
   function saveGallery(items, msg) {
     api('/api/admin/content', { body: { key: 'gallery', items: items } }).then(function (r) {
       if (r.ok) { if (msg) toast(msg); loadAll(); } else alert('مش عارف أحفظ: ' + (r.body.error || r.status));
@@ -375,6 +443,12 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     var id = 's-' + Math.random().toString(36).slice(2, 7);
     var items = state.services.concat([{ id: id, name: 'خدمة جديدة', price: 0, minutes: 30, desc: '', archived: false }]);
     saveServices(items, 'اتضافت خدمة');
+  };
+
+  $('#addOffer').onclick = function () {
+    var id = 'o-' + Math.random().toString(36).slice(2, 7);
+    var d = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+    saveOffers(state.offers.concat([{ id: id, title: 'عرض جديد', desc: '', price_before: 0, price_after: 0, end_date: d, branch: '', paused: false, archived: false }]), 'اتضاف عرض');
   };
 
   /* ---------- cleanup + settings ---------- */
