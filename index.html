@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=9">
+<link rel="stylesheet" href="assets/style.css?v=10">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -400,48 +400,8 @@
       <p class="sub">اختاري الخدمة واليوم والساعة، واكتبي اسمك وموبايلك — كله في شاشة واحدة.</p>
     </div>
     <div class="book-card">
-      <div class="steps" id="steps">
-        <div class="on" data-s="1"><b>1</b><span>الخدمة</span></div>
-        <div data-s="2"><b>2</b><span>الميعاد</span></div>
-        <div data-s="3"><b>3</b><span>بياناتك</span></div>
-        <div data-s="4"><b>4</b><span>التأكيد</span></div>
-      </div>
-
-      <div class="step" data-step="1">
-        <div class="step-title">اختاري الخدمة</div>
-        <div class="opts" id="svcOpts"></div>
-        <div class="nav-row"><button class="btn btn-main" type="button" id="toStep2" disabled>التالي</button></div>
-      </div>
-
-      <div class="step" data-step="2" hidden>
-        <div class="step-title">اختاري اليوم والوقت</div>
-        <div class="dates" id="dateRow"></div>
-        <div class="times" id="timeRow"></div>
-        <div class="empty" id="timeEmpty" hidden>مفيش مواعيد فاضية في اليوم ده، جرّبي يوم تاني.</div>
-        <div class="nav-row"><button class="btn btn-ghost" type="button" id="back1">رجوع</button><button class="btn btn-main" type="button" id="toStep3" disabled>التالي</button></div>
-      </div>
-
-      <div class="step" data-step="3" hidden>
-        <div class="step-title">بياناتك</div>
-        <div class="summary" id="sumBox"></div>
-        <label class="field"><span>الاسم</span><input id="fName" type="text" autocomplete="name" placeholder="اسمك"></label>
-        <label class="field"><span>الموبايل</span><input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>
-        <label class="field"><span>ملاحظات (اختياري)</span><input id="fNote" type="text" placeholder="أي حاجة تحبي نعرفها"></label>
-        <div class="err" id="formErr"></div>
-        <div class="nav-row"><button class="btn btn-ghost" type="button" id="back2">رجوع</button><button class="btn btn-main" type="button" id="confirm">أكدي الحجز</button></div>
-      </div>
-
-      <div class="step" data-step="4" hidden>
-        <div class="success">
-          <div class="tick">✓</div>
-          <h3>الطلب جاهز</h3>
-          <p>رقم الحجز: <b class="code" id="codeBox"></b></p>
-          <p>دوسي على الزر تحت وابعتيه على واتساب، وهنأكدلك الميعاد.</p>
-          <p id="okSum" class="sum"></p>
-          <a class="btn wa-send" id="waSend" href="#" target="_blank" rel="noopener">ابعتي الطلب على واتساب</a>
-          <button class="btn btn-ghost" type="button" id="again">احجزي ميعاد تاني</button>
-        </div>
-      </div>
+      <p class="book-loading">بنحمّل المواعيد…</p>
+      <noscript><p class="book-loading">الحجز أونلاين محتاج تفعيل الجافاسكريبت. <a href="https://wa.me/201060594850">احجزي على واتساب</a></p></noscript>
     </div>
   </div>
 </section>
@@ -478,7 +438,7 @@
 </footer>
 <script src="https://salon-booking-api.bunyandigital.workers.dev/api/content.js?callback=__salonContent"></script>
 <script src="assets/salon.js?v=11"></script>
-<script src="assets/booking.js?v=20261224c" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
+<script src="assets/booking.js?v=20261224d" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
 
 <script src="assets/ba.js?v=2" defer></script>
 </body>
