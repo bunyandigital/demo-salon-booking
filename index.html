@@ -87,10 +87,10 @@
 .offers-rail-sec{padding-top:16px;padding-bottom:6px}
 .offers-rail-sec .section-head{margin-bottom:12px}
 .orail-wrap{position:relative}
-.orail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 2px 10px;scroll-padding-inline:2px}
+.orail{display:flex;align-items:stretch;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 0 10px;scroll-behavior:smooth}
 .orail::-webkit-scrollbar{display:none}
-.ocard{position:relative;overflow:hidden;flex:0 0 88%;max-width:520px;scroll-snap-align:center;border-radius:24px;padding:22px;border:1px solid var(--ob);background:var(--og);box-shadow:0 10px 30px -14px rgba(0,0,0,.18);transform:scale(.965);opacity:.74;transition:transform .45s cubic-bezier(.22,.61,.36,1),opacity .45s,box-shadow .45s}
-.ocard.is-active{transform:scale(1);opacity:1;box-shadow:0 20px 46px -18px rgba(0,0,0,.26)}
+.ocard{position:relative;overflow:hidden;flex:0 0 100%;min-width:100%;max-width:100%;scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box;border-radius:24px;padding:22px;border:1px solid var(--ob);background:var(--og);box-shadow:0 10px 30px -14px rgba(0,0,0,.18);display:flex;flex-direction:column;min-height:clamp(320px,60vw,360px)}
+.ocard.is-active{box-shadow:0 20px 46px -18px rgba(0,0,0,.26)}
 .ocard::after{content:"";position:absolute;inset:auto -50px -70px auto;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.6),rgba(255,255,255,0) 70%);pointer-events:none}
 .otop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .otag{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.8);color:var(--oa);font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 12px}
@@ -103,7 +103,7 @@
 .onew small{font-size:15px;font-weight:700;margin-inline-start:4px}
 .oold{font-size:15px;color:var(--om);text-decoration:line-through;text-decoration-thickness:1px}
 .ometa{font-size:12.5px;color:var(--om);margin-top:8px}
-.obtn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;background:var(--oa);color:#fff;border-radius:999px;padding:12px 22px;font-weight:800;text-decoration:none;font-size:14.5px;box-shadow:0 10px 22px -10px var(--oa)}
+.obtn{display:inline-flex;align-items:center;gap:8px;margin-top:auto;align-self:flex-start;background:var(--oa);color:#fff;border-radius:999px;padding:12px 22px;font-weight:800;text-decoration:none;font-size:14.5px;box-shadow:0 10px 22px -10px var(--oa)}
 .oarrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid var(--ob);background:#fff;color:var(--oa);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.35);z-index:3;font-size:22px;line-height:1}
 .oarrow.prev{inset-inline-start:-8px}
 .oarrow.next{inset-inline-end:-8px}
@@ -111,12 +111,15 @@
 .odots button{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:var(--ob);cursor:pointer;transition:width .25s,background .25s}
 .odots button[aria-current="true"]{background:var(--oa);width:22px}
 @media(min-width:860px){
-  .ocard{flex:0 0 72%;padding:28px 30px}
+  .ocard{flex:0 0 100%;min-width:100%;padding:30px 34px;min-height:340px}
   .otitle{font-size:26px}
   .onew{font-size:40px}
   .oarrow{display:flex}
 }
-@media(prefers-reduced-motion:reduce){.ocard{transition:none}}
+@media(prefers-reduced-motion:reduce){
+  .orail{scroll-behavior:auto}
+  .odots button{transition:none}
+}
 </style>
 </head>
 <body>
@@ -190,22 +193,33 @@
       if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     });
   }
-  function go(i) {
+  var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var resumeT = null;
+  function go(i, instant) {
     var list = cards();
     if (!list.length) return;
     if (i < 0) i = list.length - 1;
     if (i > list.length - 1) i = 0;
     idx = i;
-    var c = list[i];
-    var left = c.offsetLeft - (rail.clientWidth - c.offsetWidth) / 2;
-    try { rail.scrollTo({ left: left, behavior: 'smooth' }); } catch (e) { rail.scrollLeft = left; }
+    var left = list[i].offsetLeft - list[0].offsetLeft;
+    if (instant || reduce) rail.scrollLeft = left;
+    else { try { rail.scrollTo({ left: left, behavior: 'smooth' }); } catch (e) { rail.scrollLeft = left; } }
     mark(i);
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
   function start() {
     stop();
-    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    timer = setInterval(function () { if (!paused) go(idx + 1); }, 6500);
+    if (reduce || count < 2) return;
+    timer = setInterval(function () { if (!paused) go(idx + 1); }, 4000);
+  }
+  function hold() {
+    paused = true; stop();
+    if (resumeT) clearTimeout(resumeT);
+    resumeT = setTimeout(function () { paused = false; start(); }, 6000);
+  }
+  function resume() {
+    if (resumeT) clearTimeout(resumeT);
+    paused = false; start();
   }
   function render(list) {
     list = (list || []).filter(function (o) { return o && (o.title || o.price_after); });
@@ -230,12 +244,16 @@
     dots.style.display = list.length > 1 ? 'flex' : 'none';
     sec.hidden = false;
     mark(0);
-    if (prev) prev.addEventListener('click', function () { paused = true; stop(); go(idx - 1); });
-    if (next) next.addEventListener('click', function () { paused = true; stop(); go(idx + 1); });
-    rail.addEventListener('pointerenter', function () { paused = true; stop(); });
-    rail.addEventListener('pointerleave', function () { paused = false; start(); });
-    rail.addEventListener('touchstart', function () { paused = true; stop(); }, { passive: true });
+    if (prev) prev.addEventListener('click', function () { hold(); go(idx - 1); });
+    if (next) next.addEventListener('click', function () { hold(); go(idx + 1); });
+    rail.addEventListener('pointerenter', function () { if (window.matchMedia('(hover:hover)').matches) { paused = true; stop(); } });
+    rail.addEventListener('pointerleave', function () { resume(); });
+    rail.addEventListener('touchstart', function () { hold(); }, { passive: true });
+    rail.addEventListener('touchend', function () { hold(); }, { passive: true });
+    rail.addEventListener('pointerdown', function () { hold(); });
+    rail.addEventListener('pointerup', function () { hold(); });
     rail.addEventListener('focusin', function () { paused = true; stop(); });
+    rail.addEventListener('focusout', function () { resume(); });
     rail.addEventListener('scroll', function () {
       var mid = rail.scrollLeft + rail.clientWidth / 2, best = 0, bd = 1e9;
       Array.prototype.forEach.call(cards(), function (c, j) {
@@ -247,7 +265,7 @@
     dots.addEventListener('click', function (e) {
       var b = e.target.closest ? e.target.closest('button') : null;
       if (!b) return;
-      paused = true; stop(); go(+b.getAttribute('data-d'));
+      hold(); go(+b.getAttribute('data-d'));
     });
     if (list.length > 1) start();
   }
