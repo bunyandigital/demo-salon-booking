@@ -388,3 +388,26 @@ body{counter-reset:sec}
   .float-cta a.f-book{background:var(--plum);color:#fff}
   body{padding-bottom:74px}
 }
+
+/* ===== mobile nav (hamburger) + testimonials ===== */
+.nav-toggle{display:none}
+.rev-grid{display:grid;gap:clamp(14px,1.6vw,22px);margin-top:clamp(22px,3vw,34px);grid-template-columns:1fr}
+.rev{margin:0;background:#fff;border:1px solid var(--line,#EDE0D8);border-radius:22px;padding:24px 24px 20px;box-shadow:var(--sh-1,0 18px 40px -28px rgba(0,0,0,.3));display:flex;flex-direction:column;gap:12px}
+.rev .stars{color:var(--gold,#BE9455);letter-spacing:3px;font-size:15px;line-height:1}
+.rev blockquote{margin:0;font-size:15.5px;line-height:1.95;color:var(--ink,#2A2226)}
+.rev figcaption{display:flex;align-items:baseline;gap:8px;margin-top:auto;padding-top:14px;border-top:1px solid var(--line,#EDE0D8);font-size:13.5px;color:var(--muted,#7C6A70)}
+.rev figcaption b{color:var(--plum,#6B3A4A);font-weight:700}
+.demo-note{display:inline-flex;align-items:center;gap:8px;margin-top:12px;background:rgba(0,0,0,.045);border:1px dashed var(--line,#EDE0D8);border-radius:999px;padding:7px 14px;font-size:12.5px;color:var(--muted,#7C6A70)}
+@media(min-width:760px){.rev-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:759px){
+  .nav-toggle{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;width:44px;height:44px;border-radius:14px;border:1px solid var(--line,#EDE0D8);background:#fff;cursor:pointer;padding:0}
+  .nav-toggle span{display:block;width:18px;height:2px;border-radius:2px;background:var(--plum,#6B3A4A);transition:transform .25s,opacity .2s}
+  .nav-toggle.on span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+  .nav-toggle.on span:nth-child(2){opacity:0}
+  .nav-toggle.on span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+  .top .nav{position:absolute;top:100%;right:0;left:0;display:flex;flex-direction:column;gap:0;background:rgba(252,247,242,.99);border-bottom:1px solid var(--line,#EDE0D8);box-shadow:0 24px 40px -28px rgba(0,0,0,.5);padding:6px 18px 14px;transform:translateY(-10px);opacity:0;pointer-events:none;transition:transform .26s ease,opacity .22s ease;z-index:40}
+  .top .nav.open{transform:none;opacity:1;pointer-events:auto}
+  .top .nav a{padding:13px 4px;border-bottom:1px solid var(--line,#EDE0D8);font-size:16px;width:100%}
+  .top .nav a:last-child{border-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){.top .nav,.nav-toggle span{transition:none}}
