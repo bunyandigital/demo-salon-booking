@@ -86,6 +86,7 @@
 
 .offers-rail-sec{padding-top:16px;padding-bottom:6px}
 .offers-rail-sec .section-head{margin-bottom:12px}
+.offers-rail-sec .wrap{max-width:1000px}
 .orail-wrap{position:relative}
 .orail{display:flex;align-items:stretch;gap:0;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:6px 0 10px;scroll-behavior:smooth}
 .orail::-webkit-scrollbar{display:none}
@@ -111,7 +112,15 @@
 .odots button{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:var(--ob);cursor:pointer;transition:width .25s,background .25s}
 .odots button[aria-current="true"]{background:var(--oa);width:22px}
 @media(min-width:860px){
-  .ocard{flex:0 0 100%;min-width:100%;padding:30px 34px;min-height:340px}
+  .ocard{flex:0 0 100%;min-width:100%;padding:30px 34px;min-height:340px;
+    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "title price" "desc price" "meta price" "btn btn";
+    align-content:start;column-gap:36px}
+  .otop{grid-area:top}
+  .otitle{grid-area:title}
+  .odesc{grid-area:desc}
+  .oprice{grid-area:price;align-self:center;margin:0;justify-content:flex-end}
+  .ometa{grid-area:meta}
+  .obtn{grid-area:btn;justify-self:start;margin-top:20px}
   .otitle{font-size:26px}
   .onew{font-size:40px}
   .oarrow{display:flex}
@@ -185,6 +194,14 @@
   var next = wrap ? wrap.querySelector('.oarrow.next') : null;
   if (!sec || !rail || !dots) return;
   function esc(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function fmtDate(v) {
+    var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return v;
+    try {
+      return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' })
+        .format(new Date(+m[1], +m[2] - 1, +m[3]));
+    } catch (e) { return v; }
+  }
   var timer = null, paused = false, idx = 0, count = 0;
   function cards() { return rail.querySelectorAll('.ocard'); }
   function mark(i) {
@@ -230,7 +247,7 @@
         + (o.price_before ? '<s class="oold">' + esc(o.price_before) + ' ج.م</s>' : '');
       return '<article class="ocard">'
         + '<div class="otop"><span class="otag"><i></i>عرض محدود</span>'
-        + (o.end_date ? '<span class="ountil">لحد ' + esc(o.end_date) + '</span>' : '') + '</div>'
+        + (o.end_date ? '<span class="ountil">لحد ' + esc(fmtDate(o.end_date)) + '</span>' : '') + '</div>'
         + '<h3 class="otitle">' + esc(o.title) + '</h3>'
         + (o.desc ? '<p class="odesc">' + esc(o.desc) + '</p>' : '')
         + '<div class="oprice">' + prices + '</div>'
