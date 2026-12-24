@@ -2,24 +2,31 @@
    Reads content/salon.json (the file the salon owner edits in the admin)
    and applies it to the page before the booking widget runs. */
 (function () {
-  function pull(file) {
-    try {
-      var x = new XMLHttpRequest();
-      x.open('GET', 'content/' + file + '?_=' + new Date().getTime(), false);
-      x.send(null);
-      if (x.status === 200 || x.status === 0) return JSON.parse(x.responseText);
-    } catch (e) {}
-    return null;
+  /* Content is fetched asynchronously. Nothing here blocks the first paint:
+     every page already carries its real copy in the HTML, this only refreshes
+     it from the dashboard/API once the network answers. */
+  var FILES = { brand: 'brand.json', pages: 'pages.json', services: 'services.json',
+                gallery: 'gallery.json', hours: 'hours.json', booking: 'booking.json' };
+
+  function loadAll() {
+    var keys = Object.keys(FILES);
+    return Promise.all(keys.map(function (k) {
+      return fetch('content/' + FILES[k], { cache: 'no-store' })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .catch(function () { return null; });
+    })).then(function (list) {
+      var out = {};
+      keys.forEach(function (k, i) { out[k] = list[i]; });
+      return out;
+    });
   }
 
-  var C = {};
-  var brand = pull('brand.json');
-  var pages = pull('pages.json');
-  var services = pull('services.json');
-  var gallery = pull('gallery.json');
-  var hours = pull('hours.json');
-  var booking = pull('booking.json');
+  function run(data) {
+  var brand = data.brand, pages = data.pages, services = data.services,
+      gallery = data.gallery, hours = data.hours, booking = data.booking;
   if (!brand && !pages && !services) return;
+
+  var C = {};
 
   ['brand', 'home'].forEach(function (k) { if (brand && brand[k]) C[k] = brand[k]; });
   ['services_page', 'about_page', 'gallery_page', 'contact_page', 'footer'].forEach(function (k) {
@@ -249,6 +256,10 @@
       ld.textContent = JSON.stringify(j);
     } catch (e) {}
   }
+  }
+
+  function start() { loadAll().then(run).catch(function () {}); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 
 /* ---- mobile nav toggle ---- */
