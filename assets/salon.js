@@ -257,14 +257,18 @@
   function boot() {
     var bar = document.querySelector('.top-in') || document.querySelector('.top');
     var nav = document.querySelector('.top .nav') || document.querySelector('.nav');
-    if (!bar || !nav || document.querySelector('.nav-toggle')) return;
-    var b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'nav-toggle';
-    b.setAttribute('aria-label', 'القائمة');
-    b.setAttribute('aria-expanded', 'false');
-    b.innerHTML = '<span></span><span></span><span></span>';
-    bar.insertBefore(b, nav);
+    if (!bar || !nav) return;
+    /* the button is in the HTML so it paints with the page; only build it if an old page lacks it */
+    var b = document.querySelector('.nav-toggle');
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'nav-toggle';
+      b.setAttribute('aria-label', 'القائمة');
+      b.setAttribute('aria-expanded', 'false');
+      b.innerHTML = '<span></span><span></span><span></span>';
+      bar.insertBefore(b, nav);
+    }
     function close() { nav.classList.remove('open'); b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); }
     b.addEventListener('click', function (e) {
       e.stopPropagation();
@@ -284,13 +288,14 @@
 /* v7: desktop header CTA + mobile sticky booking bar (hidden while the booking widget is on screen) */
 (function () {
   var topIn = document.querySelector('.top-in');
-  if (topIn && !topIn.querySelector('.nav-cta')) {
-    var cta = document.createElement('a');
+  var cta = document.querySelector('.top .nav-cta');
+  if (!cta && topIn) {
+    cta = document.createElement('a');
     cta.className = 'nav-cta';
-    cta.href = bookHref();
     cta.textContent = 'احجزي';
     topIn.appendChild(cta);
   }
+  if (cta) cta.href = bookHref();
   if (document.querySelector('.bookbar')) return;
   var bar = document.createElement('div');
   bar.className = 'bookbar';
