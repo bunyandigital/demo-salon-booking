@@ -131,7 +131,7 @@ function normPhone(v) {
     var svc = currentSvc();
     var name = el.name.value.trim();
     var phone = normPhone(el.phone.value);
-    el.go.disabled = !(svc && state.date && state.time != null && name.length >= 2 && /^01[0125][0-9]{8}$/.test(phone));
+    el.go.disabled = !(svc && state.date && state.time != null && name.length >= 2 && phone.length >= 6);
   }
 
   function dayList() {
@@ -402,17 +402,4 @@ function normPhone(v) {
     card.innerHTML = '<div class="bs-empty">الحجز الأونلاين مش متاح دلوقتي. '
       + '<a href="https://wa.me/' + wa + '">كلّمينا على واتساب</a> ونجزّي معاك الميعاد.</div>';
   });
-})();
-/* pick the first service by default so times show straight away */
-(function () {
-  var tries = 0;
-  var t = setInterval(function () {
-    var box = document.getElementById('bsSvc');
-    if (box && box.children.length) {
-      var on = box.querySelector('.bs-chip.on');
-      if (!on) box.children[0].click();
-      clearInterval(t);
-    }
-    if (++tries > 60) clearInterval(t);
-  }, 200);
 })();

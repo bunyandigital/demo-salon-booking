@@ -13,8 +13,8 @@
     fig.setAttribute('data-treatment', c.treatment);
     fig.innerHTML =
       '<div class="ba-frame" role="group" aria-label="صورة قبل وبعد">' +
-        '<img class="ba-img ba-before" src="' + esc(c.img) + '" alt="قبل — صورة توضيحية" loading="lazy">' +
-        '<img class="ba-img ba-after" src="' + esc(c.img) + '" alt="بعد — صورة توضيحية" loading="lazy">' +
+        '<img class="ba-img ba-before" src="' + esc(c.imgBefore || c.img) + '" alt="قبل — صورة توضيحية" loading="lazy">' +
+        '<img class="ba-img ba-after" src="' + esc(c.imgAfter || c.img) + '" alt="بعد — صورة توضيحية" loading="lazy">' +
         '<span class="ba-tag ba-tag-before">قبل</span>' +
         '<span class="ba-tag ba-tag-after">بعد</span>' +
         '<div class="ba-handle" tabindex="0" role="slider" aria-label="اسحب لمقارنة قبل وبعد" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">' +
