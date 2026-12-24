@@ -11,7 +11,7 @@
   var cfg = null;
   var services = [];
   var days = 14;
-  var state = { branch: null, svc: null, date: null, time: null };
+  var state = { branch: null, svc: null, date: null, time: null, allDays: false };
 
   var wdShort = new Intl.DateTimeFormat('ar-EG', { weekday: 'short' });
   var wdLong = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' });
@@ -156,7 +156,9 @@ function normPhone(v) {
 
   function renderDates() {
     el.dates.innerHTML = '';
-    dayList().forEach(function (d) {
+    var list = dayList();
+    var shown = state.allDays ? list : list.slice(0, 8);
+    shown.forEach(function (d) {
       var k = keyOf(d), closed = isClosed(d);
       var b = document.createElement('button');
       b.type = 'button';
@@ -169,6 +171,17 @@ function normPhone(v) {
       });
       el.dates.appendChild(b);
     });
+    if (list.length > 8) {
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'bs-more';
+      more.textContent = state.allDays ? 'أيام أقل' : 'شوفي باقي الأيام';
+      more.addEventListener('click', function () {
+        state.allDays = !state.allDays;
+        renderDates();
+      });
+      el.dates.appendChild(more);
+    }
     setDayHint();
   }
 
@@ -177,8 +190,8 @@ function normPhone(v) {
     el.note.hidden = true;
     var svc = currentSvc();
     if (!svc || !state.date) {
-      el.note.textContent = 'اختاري الخدمة الأول عشان تبان المواعيد الفاضية.';
-      el.note.hidden = false;
+      el.note.textContent = '';
+      el.note.hidden = true;
       return;
     }
     el.note.textContent = 'بنحمّل المواعيد…';
@@ -365,12 +378,7 @@ function normPhone(v) {
         Array.prototype.forEach.call(el.svc.children, function (c2) { c2.className = 'bs-chip'; });
         b.className = 'bs-chip on';
         clearErr();
-        if (!state.date) {
-          var first = null, list = dayList();
-          for (var i = 0; i < list.length; i++) if (!isClosed(list[i])) { first = list[i]; break; }
-          if (first) state.date = keyOf(first);
-          renderDates();
-        }
+        renderDates();
         loadTimes();
         syncSteps();
         refreshGo();
@@ -379,7 +387,7 @@ function normPhone(v) {
 
     var again = document.getElementById('bsAgain');
     if (again) again.addEventListener('click', function () {
-      state = { branch: state.branch, svc: null, date: null, time: null };
+      state = { branch: state.branch, svc: null, date: null, time: null, allDays: false };
       var d = document.getElementById('bsDone'); if (d) d.hidden = true;
       el.wrap.classList.remove('done');
       clearErr();
