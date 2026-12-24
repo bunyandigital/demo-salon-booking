@@ -104,7 +104,9 @@
 .onew small{font-size:15px;font-weight:700;margin-inline-start:4px}
 .oold{font-size:15px;color:var(--om);text-decoration:line-through;text-decoration-thickness:1px}
 .ometa{font-size:12.5px;color:var(--om);margin-top:8px}
-.obtn{display:inline-flex;align-items:center;gap:8px;margin-top:auto;align-self:flex-start;background:var(--oa);color:#fff;border-radius:999px;padding:12px 22px;font-weight:800;text-decoration:none;font-size:14.5px;box-shadow:0 10px 22px -10px var(--oa)}
+.ocard-main{display:flex;flex-direction:column;min-width:0}
+.ocard-side{margin-top:auto;display:flex;flex-direction:column;align-items:flex-start}
+.obtn{display:inline-flex;align-items:center;gap:8px;margin-top:16px;align-self:flex-start;background:var(--oa);color:#fff;border-radius:999px;padding:12px 22px;font-weight:800;text-decoration:none;font-size:14.5px;box-shadow:0 10px 22px -10px var(--oa)}
 .oarrow{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:1px solid var(--ob);background:#fff;color:var(--oa);display:none;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 20px -10px rgba(0,0,0,.35);z-index:3;font-size:22px;line-height:1}
 .oarrow.prev{inset-inline-start:-8px}
 .oarrow.next{inset-inline-end:-8px}
@@ -112,15 +114,10 @@
 .odots button{width:7px;height:7px;border-radius:99px;border:0;padding:0;background:var(--ob);cursor:pointer;transition:width .25s,background .25s}
 .odots button[aria-current="true"]{background:var(--oa);width:22px}
 @media(min-width:860px){
-  .ocard{flex:0 0 100%;min-width:100%;padding:30px 34px;min-height:340px;
-    display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"top top" "title price" "desc price" "meta price" "btn btn";
-    align-content:start;column-gap:36px}
-  .otop{grid-area:top}
-  .otitle{grid-area:title}
-  .odesc{grid-area:desc}
-  .oprice{grid-area:price;align-self:center;margin:0;justify-content:flex-end}
-  .ometa{grid-area:meta}
-  .obtn{grid-area:btn;justify-self:start;margin-top:20px}
+  .ocard{flex:0 0 100%;min-width:100%;padding:30px 34px;min-height:340px;flex-direction:row;align-items:center;gap:44px}
+  .ocard-main{flex:1 1 auto;min-width:0}
+  .ocard-side{flex:0 0 auto;margin-top:0;justify-content:center}
+  .ocard-side .obtn{margin-top:18px}
   .otitle{font-size:26px}
   .onew{font-size:40px}
   .oarrow{display:flex}
@@ -246,13 +243,17 @@
       var prices = '<span class="onew">' + esc(o.price_after) + '<small>ج.م</small></span>'
         + (o.price_before ? '<s class="oold">' + esc(o.price_before) + ' ج.م</s>' : '');
       return '<article class="ocard">'
-        + '<div class="otop"><span class="otag"><i></i>عرض محدود</span>'
-        + (o.end_date ? '<span class="ountil">لحد ' + esc(fmtDate(o.end_date)) + '</span>' : '') + '</div>'
-        + '<h3 class="otitle">' + esc(o.title) + '</h3>'
-        + (o.desc ? '<p class="odesc">' + esc(o.desc) + '</p>' : '')
-        + '<div class="oprice">' + prices + '</div>'
-        + (o.branch ? '<div class="ometa">' + esc(o.branch) + '</div>' : '')
-        + '<a class="obtn" href="#booking">احجزي العرض <span aria-hidden="true">←</span></a>'
+        + '<div class="ocard-main">'
+        +   '<div class="otop"><span class="otag"><i></i>عرض محدود</span>'
+        +   (o.end_date ? '<span class="ountil">لحد ' + esc(fmtDate(o.end_date)) + '</span>' : '') + '</div>'
+        +   '<h3 class="otitle">' + esc(o.title) + '</h3>'
+        +   (o.desc ? '<p class="odesc">' + esc(o.desc) + '</p>' : '')
+        +   (o.branch ? '<div class="ometa">' + esc(o.branch) + '</div>' : '')
+        + '</div>'
+        + '<div class="ocard-side">'
+        +   '<div class="oprice">' + prices + '</div>'
+        +   '<a class="obtn" href="#booking">احجزي العرض <span aria-hidden="true">←</span></a>'
+        + '</div>'
         + '</article>';
     }).join('');
     dots.innerHTML = list.map(function (o, i) {
