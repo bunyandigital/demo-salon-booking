@@ -1,4 +1,11 @@
-/* ===== Hamsa content loader =====
+        '<div class="svc-media">' + (sv.image
+          ? '<img src="' + esc(sv.image.indexOf('http') === 0 ? sv.image : rel(sv.image)) + '" alt="' + esc(sv.name) + '" loading="lazy">'
+          : '<span class="mono">' + LETTERS[i % LETTERS.length] + '</span>') + '</div>' +
+        '<div class="svc-body">' +
+        '<div class="svc-top"><h3>' + esc(sv.name) + '</h3><span class="dur">' + num(sv.minutes, 45) + ' دقيقة</span></div>' +
+        '<p>' + esc(sv.desc) + '</p>' +
+        '<div class="svc-foot"><div class="price">' + num(sv.price, 0) + ' <small>ج.م</small></div>' +
+        '<a class="pick" href="contact.html#booking">احجزي ←</a></div></div></article>'/* ===== Hamsa content loader =====
    Reads content/salon.json (the file the salon owner edits in the admin)
    and applies it to the page before the booking widget runs. */
 (function () {
