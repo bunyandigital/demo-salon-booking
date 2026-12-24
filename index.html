@@ -80,6 +80,23 @@
 .ba-cap{display:block;color:#6b5b60;font-size:13px;margin-top:3px}
 @media(min-width:640px){.ba-grid{grid-template-columns:1fr 1fr}}
 
+
+.offers-rail-sec{padding-top:14px;padding-bottom:4px}
+.orail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 4px}
+.orail::-webkit-scrollbar{display:none}
+.ocard{flex:0 0 84%;max-width:400px;scroll-snap-align:start;background:#fff;border:1px solid #E7DAD5;border-radius:18px;padding:16px;box-shadow:0 6px 18px rgba(0,0,0,.04)}
+@media(min-width:820px){.ocard{flex:0 0 340px}}
+.otag{display:inline-block;background:#F6E7EA;color:#6B3A4A;font-size:11.5px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.otitle{margin:0 0 6px;font-size:18px;line-height:1.4}
+.odesc{margin:0 0 10px;color:#7B6A70;font-size:13.5px;line-height:1.7}
+.oprice{margin:2px 0 6px}
+.oold{color:#7B6A70;font-size:14px}
+.onew{font-size:21px;color:#6B3A4A}
+.ometa{font-size:12.5px;color:#7B6A70;margin-top:2px}
+.obtn{display:inline-block;margin-top:12px;background:#6B3A4A;color:#fff;border-radius:999px;padding:9px 18px;font-weight:700;text-decoration:none;font-size:14px}
+.odots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.odots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#E7DAD5;cursor:pointer;transition:width .2s}
+.odots button[aria-current="true"]{background:#6B3A4A;width:20px}
 </style>
 </head>
 <body>
@@ -120,6 +137,92 @@
     </div>
   </div>
 </section>
+<section class="section offers-rail-sec" id="offersSec" hidden>
+  <div class="wrap">
+    <div class="section-head" style="margin-bottom:10px">
+      <div class="kicker">عروض</div>
+      <h2 style="margin:0">عروض شغالة دلوقتي</h2>
+    </div>
+    <div class="orail" id="offersRail" role="region" aria-label="العروض الحالية"></div>
+    <div class="odots" id="offersDots" role="tablist" aria-label="التنقل بين العروض"></div>
+  </div>
+</section>
+<script>
+(function () {
+  var sec = document.getElementById('offersSec');
+  var rail = document.getElementById('offersRail');
+  var dots = document.getElementById('offersDots');
+  if (!sec || !rail || !dots) return;
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  var timer = null, paused = false, idx = 0, count = 0;
+  function cards() { return rail.querySelectorAll('.ocard'); }
+  function mark(i) {
+    Array.prototype.forEach.call(dots.children, function (b, j) {
+      if (j === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+    });
+  }
+  function go(i) {
+    var c = cards()[i];
+    if (!c) return;
+    idx = i;
+    c.scrollIntoView({ block: 'nearest', inline: 'start', behavior: 'smooth' });
+    mark(i);
+  }
+  function start() {
+    stop();
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    timer = setInterval(function () { if (!paused) go((idx + 1) % count); }, 6000);
+  }
+  function stop() { if (timer) { clearInterval(timer); timer = null; } }
+  function render(list) {
+    list = (list || []).filter(function (o) { return o && (o.title || o.price_after); });
+    if (!list.length) { sec.hidden = true; rail.innerHTML = ''; dots.innerHTML = ''; return; }
+    count = list.length;
+    rail.innerHTML = list.map(function (o) {
+      var prices = (o.price_before ? '<s class="oold">' + esc(o.price_before) + ' ج.م</s> ' : '')
+        + '<b class="onew">' + esc(o.price_after) + ' ج.م</b>';
+      return '<article class="ocard">'
+        + '<div class="otag">عرض</div>'
+        + '<h3 class="otitle">' + esc(o.title) + '</h3>'
+        + (o.desc ? '<p class="odesc">' + esc(o.desc) + '</p>' : '')
+        + '<div class="oprice">' + prices + '</div>'
+        + (o.branch ? '<div class="ometa">' + esc(o.branch) + '</div>' : '')
+        + (o.end_date ? '<div class="ometa">العرض لحد ' + esc(o.end_date) + '</div>' : '')
+        + '<a class="obtn" href="#booking">احجزي العرض</a>'
+        + '</article>';
+    }).join('');
+    dots.innerHTML = list.map(function (o, i) {
+      return '<button type="button" aria-label="عرض ' + (i + 1) + '" data-d="' + i + '"' + (i === 0 ? ' aria-current="true"' : '') + '></button>';
+    }).join('');
+    dots.style.display = list.length > 1 ? 'flex' : 'none';
+    sec.hidden = false;
+    rail.addEventListener('pointerenter', function () { paused = true; stop(); });
+    rail.addEventListener('pointerleave', function () { paused = false; start(); });
+    rail.addEventListener('touchstart', function () { paused = true; stop(); }, { passive: true });
+    rail.addEventListener('focusin', function () { paused = true; stop(); });
+    rail.addEventListener('scroll', function () {
+      var r = rail.getBoundingClientRect(), best = 0, bd = 1e9;
+      Array.prototype.forEach.call(cards(), function (c, j) {
+        var d = Math.abs(c.getBoundingClientRect().left - r.left);
+        if (d < bd) { bd = d; best = j; }
+      });
+      idx = best; mark(best);
+    }, { passive: true });
+    dots.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('button') : null;
+      if (!b) return;
+      paused = true; stop(); go(+b.getAttribute('data-d'));
+    });
+    if (list.length > 1) start();
+  }
+  window.__renderOffers = render;
+  function boot() { if (window.__salonContent) { render(window.__salonContent.offers); return true; } return false; }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { if (!boot()) { var n = 0; var t = setInterval(function () { if (boot() || ++n > 24) clearInterval(t); }, 250); } });
+  else if (!boot()) { var n2 = 0; var t2 = setInterval(function () { if (boot() || ++n2 > 24) clearInterval(t2); }, 250); }
+})();
+</script>
 
 <section class="section" style="padding-top:6px">
   <div class="wrap">
@@ -129,43 +232,6 @@
   </div>
 </section>
 
-<section class="section" id="offersSec" hidden>
-  <div class="wrap">
-    <div class="section-head">
-      <div class="kicker">عروض</div>
-      <h2>عروض شغالة دلوقتي</h2>
-    </div>
-    <div id="offersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,520px));justify-content:start;gap:14px"></div>
-  </div>
-</section>
-<script>
-(function () {
-  function esc(v) {
-    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
-  function render() {
-    var list = (window.__salonContent && window.__salonContent.offers) || [];
-    var sec = document.getElementById('offersSec');
-    var grid = document.getElementById('offersGrid');
-    if (!sec || !grid) return;
-    if (!list.length) { sec.hidden = true; grid.innerHTML = ''; return; }
-    grid.innerHTML = list.map(function (o) {
-      var prices = (o.price_before ? '<s style="color:#7B6A70;font-size:15px">' + esc(o.price_before) + ' ج.م</s> ' : '')
-        + '<b style="font-size:21px;color:#6B3A4A">' + esc(o.price_after) + ' ج.م</b>';
-      var branch = o.branch ? '<div style="font-size:13px;color:#7B6A70;margin-top:4px">' + esc(o.branch) + '</div>' : '';
-      var until = o.end_date ? '<div style="font-size:12.5px;color:#7B6A70;margin-top:2px">العرض لحد ' + esc(o.end_date) + '</div>' : '';
-      return '<article style="background:#fff;border:1px solid #E7DAD5;border-radius:18px;padding:16px;text-align:right">'
-        + '<h3 style="margin:0 0 6px;font-size:18px">' + esc(o.title) + '</h3>'
-        + (o.desc ? '<p style="margin:0 0 10px;color:#5C4B52;font-size:14px;line-height:1.75">' + esc(o.desc) + '</p>' : '')
-        + '<div>' + prices + '</div>' + branch + until
-        + '<a href="#booking" style="display:inline-block;margin-top:12px;background:#6B3A4A;color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;text-decoration:none;font-size:14px">احجزي العرض</a>'
-        + '</article>';
-    }).join('');
-    sec.hidden = false;
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
-})();
-</script>
 
 <section class="section">
   <div class="wrap">
