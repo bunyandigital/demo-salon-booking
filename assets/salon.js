@@ -277,3 +277,50 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
+
+/* v7: desktop header CTA + mobile sticky booking bar (hidden while the booking widget is on screen) */
+(function () {
+  var topIn = document.querySelector('.top-in');
+  if (topIn && !topIn.querySelector('.nav-cta')) {
+    var cta = document.createElement('a');
+    cta.className = 'nav-cta';
+    cta.href = 'contact.html#booking';
+    cta.textContent = 'احجزي';
+    topIn.appendChild(cta);
+  }
+  if (document.querySelector('.bookbar')) return;
+  var bar = document.createElement('div');
+  bar.className = 'bookbar';
+  bar.innerHTML = '<a class="bb-main" href="contact.html#booking">احجزي الآن</a>' +
+    '<a class="bb-wa" href="https://wa.me/" aria-label="واتساب"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.6 2 2.2 6.4 2.2 11.84c0 1.94.55 3.75 1.5 5.29L2 22l4.99-1.64a9.8 9.8 0 0 0 5.05 1.4c5.44 0 9.84-4.4 9.84-9.84S17.48 2 12.04 2Zm5.7 13.9c-.24.68-1.4 1.3-1.94 1.35-.54.05-1.02.1-1.96-.24-1.13-.42-3.5-1.5-5.2-4.1-.6-.92-.9-1.72-.9-2.4 0-.7.36-1.24.6-1.5.24-.26.5-.32.7-.32h.5c.16 0 .38-.02.56.42.2.5.68 1.7.74 1.82.06.12.1.26.02.42-.08.16-.3.44-.5.66-.1.1-.28.24-.1.5.18.26.6.96 1.28 1.56.88.8 1.5 1.02 1.76 1.14.26.12.42.1.58-.06.16-.16.66-.76.84-1.02.18-.26.36-.2.6-.12.24.08 1.5.7 1.76.84.26.14.44.2.5.32.06.12.06.68-.18 1.36Z"/></svg></a>';
+  document.body.appendChild(bar);
+  var waSrc = null, show = false, tries = 0;
+  function syncWa() {
+    if (waSrc) return;
+    var a = document.querySelector('a[data-wa-link]');
+    var href = a && a.getAttribute('href');
+    if (href && href.length > 'https://wa.me/'.length) {
+      waSrc = href;
+      bar.querySelector('.bb-wa').setAttribute('href', href);
+    } else if (++tries < 25) {
+      setTimeout(syncWa, 400);
+    }
+  }
+  function upd() {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    var hero = document.querySelector('.hero, .page-head, main > section');
+    var pastHero = hero ? y > (hero.offsetTop + hero.offsetHeight - 120) : y > 260;
+    var bk = document.getElementById('booking');
+    var bkOn = false;
+    if (bk) {
+      var r = bk.getBoundingClientRect();
+      bkOn = r.top < window.innerHeight * 0.65 && r.bottom > 100;
+    }
+    var want = pastHero && !bkOn;
+    if (want !== show) { show = want; bar.classList.toggle('on', show); }
+  }
+  syncWa();
+  window.addEventListener('scroll', upd, { passive: true });
+  window.addEventListener('resize', upd);
+  upd();
+})();
