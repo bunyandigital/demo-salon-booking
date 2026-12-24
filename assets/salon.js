@@ -165,7 +165,7 @@
       var src = rel(g.image);
       if (!src) return;
       html += '<figure><a href="' + src + '" data-lb><img src="' + src + '" alt="' + esc(g.caption) +
-        '" loading="lazy" width="600" height="600"></a><figcaption>' + esc(g.caption) + '</figcaption></figure>';
+        '" loading="lazy" decoding="async" width="600" height="600"></a><figcaption>' + esc(g.caption) + '</figcaption></figure>';
     });
     box.innerHTML = html;
   });
