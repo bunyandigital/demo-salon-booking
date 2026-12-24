@@ -6,7 +6,7 @@
       "treatmentName": "صبغة ولون",
       "caption": "صبغة كاملة + علاج للشعر، بفاصل ٣ أسابيع.",
       "sessions": 1,
-      "img": "images/hair-color.webp",
+      "img": "images/svc-color.jpg",
       "consent": true,
       "consentDate": "2026-12-05",
       "active": true
@@ -17,7 +17,7 @@
       "treatmentName": "قص وتصفيف",
       "caption": "قص وتصفيف يناسب شكل الوش.",
       "sessions": 1,
-      "img": "images/hair-color.webp",
+      "img": "images/svc-color.jpg",
       "consent": true,
       "consentDate": "2026-12-05",
       "active": true
@@ -28,7 +28,7 @@
       "treatmentName": "مكياج مناسبات",
       "caption": "مكياج مناسبات كامل.",
       "sessions": 1,
-      "img": "images/hair-color.webp",
+      "img": "images/svc-color.jpg",
       "consent": true,
       "consentDate": "2026-12-05",
       "active": true
