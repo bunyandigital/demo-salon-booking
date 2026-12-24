@@ -64,6 +64,18 @@
     + '.bs-err{display:none; font-size:13px; color:#B03A48; background:#FDEEF0; border-radius:10px; padding:9px 12px}'
     + '.bs-err.show{display:block}'
     + '.bs-submit{width:100%; margin-top:2px}'
+    + '.bs-prog{display:flex; gap:6px; margin:0 0 4px}'
+    + '.bs-prog i{flex:1 1 0; height:4px; border-radius:99px; background:var(--line,#E7DAD5); transition:background .25s}'
+    + '.bs-prog i.on{background:var(--plum,#6B3A4A)}'
+    + '.bs-step{border-top:1px solid var(--line,#E7DAD5); padding-top:14px; display:grid; gap:10px}'
+    + '.bs-step:first-of-type{border-top:0; padding-top:0}'
+    + '.bs-h{display:flex; align-items:center; gap:9px; font-size:15.5px; font-weight:700; color:var(--plum,#6B3A4A); margin:0}'
+    + '.bs-h b{flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--blush,#FBEFEA);'
+    + ' color:var(--plum,#6B3A4A); font-size:13px; font-weight:700; display:grid; place-items:center}'
+    + '.bs-step.done .bs-h b{background:var(--plum,#6B3A4A); color:#fff}'
+    + '.bs-lockmsg{display:none; font-size:12.5px; color:var(--muted,#7B6A70); margin:0}'
+    + '.bs-step.lock .bs-lockmsg{display:block}'
+    + '.bs-step.lock .bs-chips,.bs-step.lock .bs-dates,.bs-step.lock .bs-times,.bs-step.lock .bs-fields{opacity:.4; pointer-events:none}'
     + '.bs-hint{font-size:12px; color:var(--muted,#7B6A70); text-align:center}'
     + '.bs-empty{font-size:13.5px; color:var(--muted,#7B6A70)}'
     + '.bs-ok{text-align:center; display:grid; gap:10px; justify-items:center}'
@@ -85,14 +97,30 @@
   /* ---- markup ---- */
   card.innerHTML = ''
     + '<div class="bs" id="bsWrap">'
-    + '  <div><span class="bs-label">الخدمة</span><div class="bs-chips" id="bsSvc"></div></div>'
-    + '  <div><span class="bs-label">اليوم</span><div class="bs-dates" id="bsDates"></div></div>'
-    + '  <div><span class="bs-label">الساعة</span><div class="bs-times" id="bsTimes"></div>'
-    + '    <div class="bs-empty" id="bsTimesNote" hidden></div></div>'
-    + '  <div class="bs-fields">'
-    + '    <input class="bs-in" id="bsName" type="text" autocomplete="name" placeholder="الاسم">'
-    + '    <input class="bs-in" id="bsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="الموبايل 01xxxxxxxxx">'
-    + '  </div>'
+    + '  <div class="bs-prog" id="bsProg"><i></i><i></i><i></i><i></i></div>'
+    + '  <section class="bs-step" data-step="1">'
+    + '    <h3 class="bs-h"><b>١</b>اختاري الخدمة</h3>'
+    + '    <div class="bs-chips" id="bsSvc"></div>'
+    + '  </section>'
+    + '  <section class="bs-step lock" data-step="2">'
+    + '    <h3 class="bs-h"><b>٢</b>اختاري اليوم</h3>'
+    + '    <p class="bs-lockmsg">اختاري الخدمة الأول.</p>'
+    + '    <div class="bs-dates" id="bsDates"></div>'
+    + '  </section>'
+    + '  <section class="bs-step lock" data-step="3">'
+    + '    <h3 class="bs-h"><b>٣</b>اختاري الساعة</h3>'
+    + '    <p class="bs-lockmsg">اختاري اليوم الأول عشان تبان المواعيد الفاضية.</p>'
+    + '    <div class="bs-times" id="bsTimes"></div>'
+    + '    <div class="bs-empty" id="bsTimesNote" hidden></div>'
+    + '  </section>'
+    + '  <section class="bs-step lock" data-step="4">'
+    + '    <h3 class="bs-h"><b>٤</b>بياناتك</h3>'
+    + '    <p class="bs-lockmsg">اختاري الساعة الأول.</p>'
+    + '    <div class="bs-fields">'
+    + '      <input class="bs-in" id="bsName" type="text" autocomplete="name" placeholder="الاسم">'
+    + '      <input class="bs-in" id="bsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="الموبايل 01xxxxxxxxx">'
+    + '    </div>'
+    + '  </section>'
     + '  <div class="bs-err" id="bsErr"></div>'
     + '  <button class="btn btn-main bs-submit" type="button" id="bsGo" disabled>تأكيد الحجز</button>'
     + '  <div class="bs-hint">الحجز مجاني والدفع في الصالون.</div>'
@@ -116,6 +144,26 @@
   function currentSvc() {
     for (var i = 0; i < services.length; i++) if (services[i].id === state.svc) return services[i];
     return null;
+  }
+
+  function setStep(n, locked, done) {
+    var sec = card.querySelector('.bs-step[data-step="' + n + '"]');
+    if (!sec) return;
+    sec.className = 'bs-step' + (locked ? ' lock' : '') + (done ? ' done' : '');
+    Array.prototype.forEach.call(sec.querySelectorAll('input'), function (i) { i.disabled = !!locked; });
+  }
+
+  function syncSteps() {
+    var s1 = !!state.svc, s2 = s1 && !!state.date, s3 = s2 && state.time != null;
+    setStep(1, false, s1);
+    setStep(2, !s1, s2);
+    setStep(3, !s2, s3);
+    setStep(4, !s3, false);
+    var nm = document.getElementById('bsName');
+    var n = (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0) + (nm && nm.value.trim().length >= 2 ? 1 : 0);
+    Array.prototype.forEach.call(document.getElementById('bsProg').children, function (bar, idx) {
+      bar.className = idx < n ? 'on' : '';
+    });
   }
 
   function refreshGo() {
@@ -149,7 +197,7 @@
       b.innerHTML = '<b>' + wdShort.format(d) + '</b><span>' + d.getDate() + ' ' + mdLong.format(d).split(' ')[1] + '</span>';
       if (!closed) b.addEventListener('click', function () {
         state.date = k; state.time = null;
-        renderDates(); loadTimes(); refreshGo();
+        renderDates(); loadTimes(); syncSteps(); refreshGo();
       });
       el.dates.appendChild(b);
     });
@@ -183,7 +231,7 @@
             state.time = t;
             Array.prototype.forEach.call(el.times.children, function (c) { c.className = 'bs-chip'; });
             b.className = 'bs-chip on';
-            refreshGo();
+            syncSteps(); refreshGo();
           });
           el.times.appendChild(b);
         });
@@ -224,6 +272,8 @@
     refreshNext();
   }
 
+  syncSteps();
+
   el.go.addEventListener('click', function () {
     var svc = currentSvc();
     var name = el.name.value.trim();
@@ -252,7 +302,7 @@
       });
   });
 
-  el.name.addEventListener('input', refreshGo);
+  el.name.addEventListener('input', function () { syncSteps(); refreshGo(); });
   el.phone.addEventListener('input', refreshGo);
 
   function refreshNext() {
