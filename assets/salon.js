@@ -114,16 +114,15 @@
   }
 
   /* ---- services ---- */
-  var PX = 'https://images.pexels.com/photos/';
   var SVC_IMG = {
-    haircut: '/images/hair-blow.webp',
-    color: PX + '3993311/pexels-photo-3993311.jpeg?auto=compress&cs=tinysrgb&w=900',
-    keratin: PX + '30661047/pexels-photo-30661047.jpeg?auto=compress&cs=tinysrgb&w=900',
-    makeup: PX + '7984906/pexels-photo-7984906.jpeg?auto=compress&cs=tinysrgb&w=900',
-    nails: PX + '6135681/pexels-photo-6135681.jpeg?auto=compress&cs=tinysrgb&w=900',
-    facial: PX + '3985323/pexels-photo-3985323.jpeg?auto=compress&cs=tinysrgb&w=900',
-    blowdry: '/images/hair-blow.webp',
-    bride: '/images/hair-updo.webp'
+    haircut: 'images/hair-blow.webp',
+    color: 'images/svc-color.jpg',
+    keratin: 'images/svc-keratin.jpg',
+    makeup: 'images/svc-makeup.jpg',
+    nails: 'images/svc-nails.jpg',
+    facial: 'images/svc-facial.jpg',
+    blowdry: 'images/hair-blow.webp',
+    bride: 'images/hair-updo.webp'
   };
   function svcImage(sv, i) {
     if (sv.image) return sv.image.indexOf('http') === 0 ? sv.image : rel(sv.image);
