@@ -35,6 +35,16 @@
 
   function s(v) { return typeof v === 'string' ? v.replace(/^\s+|\s+$/g, '') : ''; }
   function rel(p) { p = s(p); return p ? p.replace(/^\/+/, '') : ''; }
+
+  document.addEventListener('error', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'IMG' || !t.parentNode || t.dataset.ph) return;
+    var d = document.createElement('div');
+    d.dataset.ph = '1';
+    d.style.cssText = 'display:flex;align-items:center;justify-content:center;background:#F0E7E4;color:#9A8A8F;font-size:12px;min-height:70px;width:100%';
+    d.textContent = 'مفيش صورة';
+    t.parentNode.replaceChild(d, t);
+  }, true);
   function num(v, d) { var n = parseFloat(v); return isNaN(n) ? d : n; }
   function esc(v) {
     return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;')
