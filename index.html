@@ -166,7 +166,7 @@
     </div>
   </div>
 </section>
-<section class="section offers-rail-sec" id="offersSec" hidden style="--oa:#6B3A4A;--om:#7B6A70;--oi:#2E1F25;--ob:rgba(107,58,74,.16);--og:linear-gradient(135deg,#FDF6F7 0%,#F7E8EC 55%,#F1DDE3 100%)">
+<section class="section offers-rail-sec" id="offersSec" style="--oa:#6B3A4A;--om:#7B6A70;--oi:#2E1F25;--ob:rgba(107,58,74,.16);--og:linear-gradient(135deg,#FDF6F7 0%,#F7E8EC 55%,#F1DDE3 100%)">
   <div class="wrap">
     <div class="section-head" style="margin-bottom:12px">
       <div class="kicker">عروض</div>
@@ -174,10 +174,35 @@
     </div>
     <div class="orail-wrap">
       <button class="oarrow prev" type="button" aria-label="العرض السابق">&rsaquo;</button>
-      <div class="orail" id="offersRail" role="region" aria-label="العروض الحالية"></div>
+      <div class="orail" id="offersRail" role="region" aria-label="العروض الحالية">
+        <article class="ocard is-active">
+          <div class="ocard-main">
+            <div class="otop"><span class="otag"><i></i>عرض محدود</span><span class="ountil">لحد 2027-01-31</span></div>
+            <h3 class="otitle">خصم ٢٠٪ على أول زيارة</h3>
+            <p class="odesc">على كل خدمات الشعر والتصفية، للحجز من الموقع.</p>
+            <div class="ometa">جيزة - أولترا</div>
+          </div>
+          <div class="ocard-side">
+            <div class="oprice"><span class="onew">400<small>ج.م</small></span><s class="oold">500 ج.م</s></div>
+            <a class="obtn" href="#booking">احجزي العرض <span aria-hidden="true">←</span></a>
+          </div>
+        </article>
+        <article class="ocard is-active">
+          <div class="ocard-main">
+            <div class="otop"><span class="otag"><i></i>عرض محدود</span><span class="ountil">لحد 2027-02-15</span></div>
+            <h3 class="otitle">باقة صبغة + بروتين</h3>
+            <p class="odesc">صبغة كاملة بدرجة واحدة مع بروتين، توفير ٣٠٠ ج.م.</p>
+            <div class="ometa">جيزة - أولترا</div>
+          </div>
+          <div class="ocard-side">
+            <div class="oprice"><span class="onew">800<small>ج.م</small></span><s class="oold">1100 ج.م</s></div>
+            <a class="obtn" href="#booking">احجزي العرض <span aria-hidden="true">←</span></a>
+          </div>
+        </article>
+      </div>
       <button class="oarrow next" type="button" aria-label="العرض التالي">&lsaquo;</button>
     </div>
-    <div class="odots" id="offersDots" role="tablist" aria-label="التنقل بين العروض"></div>
+    <div class="odots" id="offersDots" role="tablist" aria-label="التنقل بين العروض"><button type="button" aria-label="عرض 1" data-d="0" aria-current="true"></button><button type="button" aria-label="عرض 2" data-d="1"></button></div>
   </div>
 </section>
 <script>
@@ -243,7 +268,7 @@
   }
   function render(list) {
     list = (list || []).filter(function (o) { return o && (o.title || o.price_after); });
-    if (!list.length) { sec.hidden = true; rail.innerHTML = ''; dots.innerHTML = ''; return; }
+    if (!list.length) { return; } /* keep the static fallback offers that ship in the HTML */
     count = list.length;
     rail.innerHTML = list.map(function (o) {
       var prices = '<span class="onew">' + esc(o.price_after) + '<small>ج.م</small></span>'
@@ -317,20 +342,29 @@
       <p class="sub">الأسعار واضحة من الأول، والمدة بتحدد المواعيد المتاحة.</p>
     </div>
     <div class="grid" data-services data-limit="3">
-        <article class="svc" data-id="haircut" data-name="قص وتصفيف" data-dur="45" data-price="150">
-          <div class="svc-top"><span class="mono">ق</span><div><h3>قص وتصفيف</h3><div class="meta">45 دقيقة</div></div></div>
-          <p>قص حسب شكل الوجه، مع تصفيف وسيشوار خفيف.</p>
-          <div class="svc-foot"><div class="price">150 <small>ج.م</small></div><a class="pick" href="#booking">احجزي</a></div>
+        <article class="svc" data-id="haircut" data-name="قص وتصفيف" data-dur="45" data-price="175">
+          <div class="svc-media"><img src="images/hair-blow.webp" alt="قص وتصفيف" loading="lazy" decoding="async"></div>
+          <div class="svc-body">
+            <div class="svc-top"><h3>قص وتصفيف</h3><span class="dur">45 دقيقة</span></div>
+            <p>قص حسب شكل الوجه، مع تصفيف وسيشوار خفيف.</p>
+            <div class="svc-foot"><div class="price">175 <small>ج.م</small></div><a class="pick" href="#booking">احجزي</a></div>
+          </div>
         </article>
         <article class="svc" data-id="color" data-name="صبغة" data-dur="90" data-price="400">
-          <div class="svc-top"><span class="mono">ص</span><div><h3>صبغة</h3><div class="meta">90 دقيقة</div></div></div>
-          <p>صبغة كاملة بدرجة واحدة، بمنتجات لطيفة على الشعر.</p>
-          <div class="svc-foot"><div class="price">400 <small>ج.م</small></div><a class="pick" href="#booking">احجزي</a></div>
+          <div class="svc-media"><img src="images/svc-color.jpg" alt="صبغة" loading="lazy" decoding="async"></div>
+          <div class="svc-body">
+            <div class="svc-top"><h3>صبغة</h3><span class="dur">90 دقيقة</span></div>
+            <p>صبغة كاملة بدرجة واحدة، بمنتجات لطيفة على الشعر.</p>
+            <div class="svc-foot"><div class="price">400 <small>ج.م</small></div><a class="pick" href="#booking">احجزي</a></div>
+          </div>
         </article>
         <article class="svc" data-id="keratin" data-name="بروتين وكيراتين" data-dur="120" data-price="700">
-          <div class="svc-top"><span class="mono">ك</span><div><h3>بروتين وكيراتين</h3><div class="meta">120 دقيقة</div></div></div>
-          <p>فرد وترميم للشعر المجهد، والنتيجة بتكمل أسابيع.</p>
-          <div class="svc-foot"><div class="price">700 <small>ج.م</small></div><a class="pick" href="#booking">احجزي</a></div>
+          <div class="svc-media"><img src="images/svc-keratin.jpg" alt="بروتين وكيراتين" loading="lazy" decoding="async"></div>
+          <div class="svc-body">
+            <div class="svc-top"><h3>بروتين وكيراتين</h3><span class="dur">120 دقيقة</span></div>
+            <p>فرد وترميم للشعر المجهد، والنتيجة بتكمل أسابيع.</p>
+            <div class="svc-foot"><div class="price">700 <small>ج.م</small></div><a class="pick" href="#booking">احجزي</a></div>
+          </div>
         </article>
     </div>
     <p class="more"><a href="services.html">كل الخدمات والأسعار ←</a></p>
@@ -484,7 +518,7 @@
   </div>
 </footer>
 <script src="https://salon-booking-api.bunyandigital.workers.dev/api/content.js?callback=__salonContent"></script>
-<script src="assets/salon.js?v=15"></script>
+<script src="assets/salon.js?v=16"></script>
 <script src="assets/booking.js?v=20261224d" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
 
 <script src="assets/ba.js?v=2" defer></script>
