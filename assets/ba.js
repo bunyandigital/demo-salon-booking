@@ -21,7 +21,7 @@
           '<span class="ba-line"></span><span class="ba-knob">⇄</span>' +
         '</div>' +
       '</div>' +
-      '<figcaption><b>' + esc(c.treatmentName) + '</b>' + (c.sessions ? ' · ' + esc(c.sessions) + ' جلسات' : '') +
+      '<figcaption><b>' + esc(c.treatmentName) + '</b>' + (c.sessions ? (Number(c.sessions) === 1 ? ' · جلسة واحدة' : ' · ' + esc(c.sessions) + ' جلسات') : '') +
       '<span class="ba-cap">' + esc(c.caption) + '</span></figcaption>';
     var frame = fig.querySelector('.ba-frame');
     var handle = fig.querySelector('.ba-handle');
