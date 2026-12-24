@@ -429,3 +429,17 @@ body{counter-reset:sec}
   .top .brand-name{font-size:21px}
   .top .brand-mark{width:38px;height:38px;font-size:16px}
 }
+
+/* v7: Booksy-style booking access — small header CTA on desktop, sticky bottom bar on mobile */
+.top .nav-cta{display:none}
+@media(min-width:720px){
+  .top .nav-cta{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 18px;border-radius:999px;background:var(--plum);color:#fff;font-weight:700;font-size:13.5px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 16px rgba(107,58,74,.16)}
+  .top .nav-cta:hover{background:var(--plum-2);color:#fff}
+}
+.bookbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:none;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:rgba(252,247,242,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px);transform:translateY(130%);transition:transform .32s cubic-bezier(.22,.61,.36,1)}
+.bookbar.on{transform:none}
+.bookbar .bb-main{flex:1;min-height:46px;border-radius:999px;background:var(--plum);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.bookbar .bb-main:active{background:var(--plum-2)}
+.bookbar .bb-wa{width:46px;height:46px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#3f7a52;flex:0 0 auto}
+.bookbar .bb-wa svg{width:22px;height:22px;display:block}
+@media(max-width:719px){.bookbar{display:flex} body{padding-bottom:74px}}
