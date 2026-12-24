@@ -11,7 +11,7 @@
   var cfg = null;
   var services = [];
   var days = 14;
-  var state = { svc: null, date: null, time: null };
+  var state = { branch: null, svc: null, date: null, time: null };
 
   var wdShort = new Intl.DateTimeFormat('ar-EG', { weekday: 'short' });
   var wdLong = new Intl.DateTimeFormat('ar-EG', { weekday: 'long' });
@@ -77,6 +77,7 @@
   if (ld0 && ld0.parentNode) ld0.parentNode.removeChild(ld0);
 
   var el = {
+    branch: document.getElementById('bsBranch'),
     svc: document.getElementById('bsSvc'),
     dates: document.getElementById('bsDates'),
     times: document.getElementById('bsTimes'),
@@ -104,13 +105,14 @@
   }
 
   function syncSteps() {
-    var s1 = !!state.svc, s2 = s1 && !!state.date, s3 = s2 && state.time != null;
-    setStep(1, false, s1);
-    setStep(2, !s1, s2);
-    setStep(3, !s2, s3);
-    setStep(4, !s3, false);
+    var s0 = !!state.branch, s1 = s0 && !!state.svc, s2 = s1 && !!state.date, s3 = s2 && state.time != null;
+    setStep(1, false, s0);
+    setStep(2, !s0, s1);
+    setStep(3, !s1, s2);
+    setStep(4, !s2, s3);
+    setStep(5, !s3, false);
     var nm = document.getElementById('bsName');
-    var n = (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0) + (nm && nm.value.trim().length >= 2 ? 1 : 0);
+    var n = (s0 ? 1 : 0) + (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0) + (nm && nm.value.trim().length >= 2 ? 1 : 0);
     Array.prototype.forEach.call(document.getElementById('bsProg').children, function (bar, idx) {
       bar.className = idx < n ? 'on' : '';
     });
@@ -164,7 +166,7 @@
     }
     el.note.textContent = 'بنحمّل المواعيد…';
     el.note.hidden = false;
-    get('/api/availability?date=' + encodeURIComponent(state.date) + '&service=' + encodeURIComponent(svc.id))
+    get('/api/availability?date=' + encodeURIComponent(state.date) + '&service=' + encodeURIComponent(svc.id) + '&branch=' + encodeURIComponent(state.branch))
       .then(function (res) {
         el.note.hidden = true;
         if (!res.slots || !res.slots.length) {
@@ -234,7 +236,7 @@
     el.go.disabled = true;
     var old = el.go.textContent;
     el.go.textContent = 'بنحجز…';
-    post('/api/book', { service: svc.id, date: state.date, start: state.time, name: name, phone: phone })
+    post('/api/book', { branch: state.branch, service: svc.id, date: state.date, start: state.time, name: name, phone: phone })
       .then(function (res) {
         if (res.status === 201) { success(res.body); return; }
         el.go.textContent = old;
@@ -263,7 +265,7 @@
       if (i >= list.length) { target.textContent = 'كل المواعيد محجوزة'; return; }
       var d = list[i++];
       if (isClosed(d)) return next();
-      get('/api/availability?date=' + keyOf(d) + '&service=' + services[0].id)
+      get('/api/availability?date=' + keyOf(d) + '&service=' + services[0].id + (state.branch ? '&branch=' + encodeURIComponent(state.branch) : ''))
         .then(function (r) {
           if (r.slots && r.slots.length) {
             var when = i === 1 ? 'اليوم' : (i === 2 ? 'غدًا' : wdLong.format(d));
@@ -286,6 +288,50 @@
     if (c.enabled === false) {
       card.innerHTML = '<div class="bs-empty">الحجز متوقف مؤقتًا. كلّمينا على واتساب.</div>';
       return;
+    }
+
+    /* ---- branches ---- */
+    function paintBranches(list) {
+      if (!el.branch || !list || !list.length) return;
+      el.branch.innerHTML = '';
+      list.forEach(function (b) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bs-chip bs-branch' + (state.branch === b.id ? ' on' : '');
+        btn.setAttribute('data-branch', b.id);
+        btn.innerHTML = '<b>' + b.name + '</b><span>' + (b.address || '') + '</span>';
+        btn.addEventListener('click', function () {
+          state.branch = b.id; state.svc = null; state.date = null; state.time = null;
+          Array.prototype.forEach.call(el.branch.children, function (c2) { c2.className = 'bs-chip bs-branch'; });
+          btn.className = 'bs-chip bs-branch on';
+          clearErr();
+          Array.prototype.forEach.call(el.svc.children, function (c2) { c2.className = 'bs-chip'; });
+          el.dates.innerHTML = ''; el.times.innerHTML = '';
+          el.note.hidden = true;
+          syncSteps(); refreshGo();
+        });
+        el.branch.appendChild(btn);
+      });
+    }
+
+    if (el.branch) {
+      /* the two demo branches are already in the HTML; the API list replaces them */
+      Array.prototype.forEach.call(el.branch.querySelectorAll('[data-branch]'), function (btn) {
+        var id = btn.getAttribute('data-branch');
+        btn.addEventListener('click', function () {
+          state.branch = id; state.svc = null; state.date = null; state.time = null;
+          Array.prototype.forEach.call(el.branch.children, function (c2) { c2.className = 'bs-chip bs-branch'; });
+          btn.className = 'bs-chip bs-branch on';
+          clearErr();
+          Array.prototype.forEach.call(el.svc.children, function (c2) { c2.className = 'bs-chip'; });
+          el.dates.innerHTML = ''; el.times.innerHTML = '';
+          el.note.hidden = true;
+          syncSteps(); refreshGo();
+        });
+      });
+      get('/api/branches').then(function (r) {
+        if (r && r.branches && r.branches.length) paintBranches(r.branches);
+      }).catch(function () { /* keep the static branches */ });
     }
 
     services.forEach(function (s) {
