@@ -228,6 +228,42 @@
   </div>
 </section>
 
+<script>
+(function () {
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function render() {
+    var list = (window.__salonContent && window.__salonContent.cases) || [];
+    var box = document.getElementById('baBox');
+    var grid = document.getElementById('baGrid');
+    if (!box || !grid) return;
+    if (!list.length) { box.hidden = true; return; }
+    var names = {};
+    ((window.SALON && window.SALON.services) || []).forEach(function (s) { names[s.id] = s.name; });
+    var note = box.querySelector('.ba-note');
+    if (note) note.textContent = 'حالات حقيقية من شغل الصالون، منشورة بموافقة كتابية من صاحبة الصورة.';
+    grid.innerHTML = list.map(function (c) {
+      var svc = names[c.service] || '';
+      return '<article style="background:#fff;border:1px solid #E7DAD5;border-radius:18px;overflow:hidden">'
+        + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#E7DAD5">'
+        + '<div style="position:relative"><img src="' + esc(c.before_image) + '" alt="قبل" style="display:block;width:100%;aspect-ratio:3/4;object-fit:cover">'
+        + '<span style="position:absolute;top:8px;right:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11.5px;padding:3px 8px;border-radius:999px">قبل</span></div>'
+        + '<div style="position:relative"><img src="' + esc(c.after_image) + '" alt="بعد" style="display:block;width:100%;aspect-ratio:3/4;object-fit:cover">'
+        + '<span style="position:absolute;top:8px;right:8px;background:#6B3A4A;color:#fff;font-size:11.5px;padding:3px 8px;border-radius:999px">بعد</span></div>'
+        + '</div>'
+        + '<div style="padding:12px 14px">'
+        + '<h3 style="margin:0 0 4px;font-size:16px">' + esc(svc || 'نتيجة') + '</h3>'
+        + (c.desc ? '<p style="margin:0;font-size:13.5px;color:#7B6A70;line-height:1.7">' + esc(c.desc) + '</p>' : '')
+        + (c.sessions ? '<div style="margin-top:6px;font-size:12.5px;color:#7B6A70">' + esc(c.sessions) + ' جلسة</div>' : '')
+        + '</div></article>';
+    }).join('');
+    box.hidden = false;
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
+})();
+</script>
+
 <section class="section" id="before-after">
   <div class="wrap">
     <div class="section-head">
