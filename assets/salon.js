@@ -120,7 +120,7 @@
     color: PX + '3993311/pexels-photo-3993311.jpeg?auto=compress&cs=tinysrgb&w=900',
     keratin: PX + '30661047/pexels-photo-30661047.jpeg?auto=compress&cs=tinysrgb&w=900',
     makeup: '/images/makeup-portrait.webp',
-    nails: '/images/nails-art.webp',
+    nails: PX + '6135681/pexels-photo-6135681.jpeg?auto=compress&cs=tinysrgb&w=900',
     facial: PX + '3985323/pexels-photo-3985323.jpeg?auto=compress&cs=tinysrgb&w=900',
     blowdry: '/images/hair-blow.webp',
     bride: '/images/hair-updo.webp'
