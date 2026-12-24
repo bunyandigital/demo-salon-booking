@@ -114,13 +114,14 @@
   }
 
   /* ---- services ---- */
+  var PX = 'https://images.pexels.com/photos/';
   var SVC_IMG = {
     haircut: '/images/hair-blow.webp',
-    color: '/images/hair-updo.webp',
-    keratin: '/images/hair-bob.webp',
+    color: PX + '3993311/pexels-photo-3993311.jpeg?auto=compress&cs=tinysrgb&w=900',
+    keratin: PX + '30661047/pexels-photo-30661047.jpeg?auto=compress&cs=tinysrgb&w=900',
     makeup: '/images/makeup-portrait.webp',
     nails: '/images/nails-art.webp',
-    facial: '/images/skin-mask.webp',
+    facial: PX + '3985323/pexels-photo-3985323.jpeg?auto=compress&cs=tinysrgb&w=900',
     blowdry: '/images/hair-blow.webp',
     bride: '/images/hair-updo.webp'
   };
