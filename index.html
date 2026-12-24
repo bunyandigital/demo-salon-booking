@@ -215,9 +215,16 @@
     if (i < 0) i = list.length - 1;
     if (i > list.length - 1) i = 0;
     idx = i;
-    var left = list[i].offsetLeft - list[0].offsetLeft;
-    if (instant || reduce) rail.scrollLeft = left;
-    else { try { rail.scrollTo({ left: left, behavior: 'smooth' }); } catch (e) { rail.scrollLeft = left; } }
+    var card = list[i];
+    /* scrollIntoView handles RTL scroll maths for us; block:'nearest' keeps the page still */
+    if (instant || reduce) {
+      var l = card.offsetLeft - list[0].offsetLeft;
+      rail.scrollLeft = (rail.dir === 'rtl' || document.dir === 'rtl') ? -Math.abs(l) : l;
+      try { card.scrollIntoView({ block: 'nearest', inline: 'start' }); } catch (e) {}
+    } else {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); }
+      catch (e) { rail.scrollLeft = card.offsetLeft - list[0].offsetLeft; }
+    }
     mark(i);
   }
   function stop() { if (timer) { clearInterval(timer); timer = null; } }
