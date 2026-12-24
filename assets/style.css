@@ -454,3 +454,11 @@ body{counter-reset:sec}
   .top .brand{order:0;margin-inline-end:auto}
   .top .nav-toggle{order:2}
 }
+
+/* v9: service card imagery — steadier crop, faces kept in frame */
+.svc-media{aspect-ratio:4/3}
+.svc-media img{object-position:50% 32%}
+.svc-body{padding:18px 18px 20px;gap:9px}
+.svc h3{font-size:17.5px}
+.svc .price{font-size:21px}
+.svc .pick{padding:9px 16px;font-size:13px}
