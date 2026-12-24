@@ -120,6 +120,14 @@
     if (friEl && fri) friEl.textContent = fri.closed === true ? 'مقفول' : clock(fri.open) + ' – ' + clock(fri.close);
   }
 
+  /* مؤقت: صور قديمة محفوظة في محتوى D1 بتتحول للصور الحقيقية لحد ما العميل يرفع صور شغله */
+  var IMG_FIX = { 'hair-color.webp': 'images/svc-color.jpg' };
+  function fixImg(p) {
+    if (!p) return p;
+    var b = String(p).split('/').pop();
+    return IMG_FIX[b] || p;
+  }
+
   /* ---- services ---- */
   var SVC_IMG = {
     haircut: 'images/hair-blow.webp',
@@ -136,7 +144,7 @@
     if (SVC_IMG[sv.id]) return rel(SVC_IMG[sv.id]);
     if (C.gallery && C.gallery.length) {
       var g = C.gallery[i % C.gallery.length];
-      if (g && g.image) return g.image.indexOf('http') === 0 ? g.image : rel(g.image);
+      if (g && g.image) { var gp = fixImg(g.image); return gp.indexOf('http') === 0 ? gp : rel(gp); }
     }
     return '';
   }
@@ -168,7 +176,7 @@
     var limit = parseInt(box.getAttribute('data-limit'), 10) || C.gallery.length;
     var html = '';
     C.gallery.slice(0, limit).forEach(function (g) {
-      var src = rel(g.image);
+      var src = rel(fixImg(g.image));
       if (!src) return;
       html += '<figure><a href="' + src + '" data-lb><img src="' + src + '" alt="' + esc(g.caption) +
         '" loading="lazy" decoding="async" width="600" height="600"></a><figcaption>' + esc(g.caption) + '</figcaption></figure>';
