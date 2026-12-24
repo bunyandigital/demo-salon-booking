@@ -182,6 +182,7 @@ img{max-width:100%; display:block}
 .crumbs a{color:var(--muted); text-decoration:none}
 .crumbs a:hover{color:var(--plum)}
 .gal a{display:block; border-radius:16px; overflow:hidden; border:1px solid var(--line)}
+.gal a,.gal a img{background:#F1E8E4}
 .gal a img{width:100%; aspect-ratio:1/1; object-fit:cover; display:block; transition:transform .3s}
 .gal a:hover img{transform:scale(1.03)}
 .gal figcaption{font-size:13px; color:var(--muted); margin-top:6px}
@@ -252,7 +253,7 @@ h3{font-size:clamp(1.1rem,1.5vw,1.3rem);line-height:1.45}
 .grid{gap:clamp(14px,1.6vw,22px);margin-top:clamp(24px,3vw,40px)}
 .svc{padding:0;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);box-shadow:var(--sh-1);transition:transform .4s cubic-bezier(.22,.61,.36,1),box-shadow .4s,border-color .4s}
 .svc:hover{transform:translateY(-5px);box-shadow:var(--sh-2);border-color:var(--blush-2)}
-.svc-media{aspect-ratio:16/10;background:linear-gradient(135deg,var(--blush),var(--blush-2));display:grid;place-items:center;overflow:hidden}
+.svc-media{background:#F1E8E4;aspect-ratio:16/10;background:linear-gradient(135deg,var(--blush),var(--blush-2));display:grid;place-items:center;overflow:hidden}
 .svc-media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s}
 .svc:hover .svc-media img{transform:scale(1.04)}
 .svc-media .mono{font-family:"Amiri",serif;font-size:40px;color:var(--plum);opacity:.85}
@@ -283,8 +284,16 @@ h3{font-size:clamp(1.1rem,1.5vw,1.3rem);line-height:1.45}
 
 /* numbered section eyebrows + mobile floating contact bar */
 body{counter-reset:sec}
-.section .section-head .eyebrow{counter-increment:sec;display:inline-flex;align-items:center;gap:9px}
-.section .section-head .eyebrow::before{content:counter(sec,decimal-leading-zero);font-variant-numeric:tabular-nums;opacity:.5;font-weight:800;letter-spacing:0}
+.section .section-head{counter-increment:sec}
+.section .section-head .kicker,
+.section .section-head .eyebrow{display:inline-flex;align-items:center;gap:9px}
+.section .section-head .kicker::before,
+.section .section-head .eyebrow::before{
+  content:"٠" counter(sec,arabic-indic);
+  font-variant-numeric:tabular-nums; font-weight:800; letter-spacing:0;
+  opacity:.55; padding-inline-end:9px; margin-inline-end:2px;
+  border-inline-end:1px solid currentColor;
+}
 @media(max-width:759px){
   body{padding-bottom:74px}
 }
