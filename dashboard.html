@@ -39,6 +39,7 @@ button:disabled{opacity:.5;cursor:default}
 .thumb .cap{padding:8px 9px;font-size:12.5px}
 .thumb .acts{display:flex;gap:6px;padding:0 9px 9px}
 .thumb .acts button{padding:6px 10px;font-size:12.5px}
+.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;aspect-ratio:1/1;background:#F3EAE2;color:#9C8A78;font-size:11.5px;text-align:center}.ph svg{width:24px;height:24px;opacity:.6}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--brand)}
 .pill.bad{background:#FDEEF0;color:var(--bad)}
@@ -155,6 +156,9 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
   var state = { tab: 'home', bookings: [], services: [], gallery: [], offers: [], cases: [], media: [], archivedBookings: [], archivedMedia: [], overview: null, settings: null };
 
     function img(p) { p = String(p || ''); return (p.indexOf('http') === 0 || p.indexOf('data:') === 0) ? p : p.replace(/^\/+/, ''); }
+  function phHtml() { return '<div class="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="M4 17l4.5-4.5 3.5 3.5 3-3L20 17"/></svg><span>مفيش صورة</span></div>'; }
+  function pic(src, alt) { return src ? '<img src="' + esc(img(src)) + '" alt="' + esc(alt || '') + '">' : phHtml(); }
+  document.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'IMG' && t.parentNode) { var d = document.createElement('div'); d.innerHTML = phHtml(); t.parentNode.replaceChild(d.firstChild, t); } }, true);
 function api(path, opts) {
     opts = opts || {};
     var url = API + path + (path.indexOf('?') > -1 ? '&' : '?') + 'token=' + encodeURIComponent(token);
@@ -256,7 +260,7 @@ function api(path, opts) {
     $('#svcList').innerHTML = act.map(function (s) {
       return '<div class="card" data-svc="' + esc(s.id) + '">'
         + '<div class="row" style="align-items:flex-start;gap:10px">'
-        + '<div class="thumb" style="width:104px;flex:0 0 auto;margin:0"><img src="' + esc(img(s.image)) + '" alt="" style="aspect-ratio:1/1">'
+        + '<div class="thumb" style="width:104px;flex:0 0 auto;margin:0">' + pic(s.image, '')
         + '<div class="acts" style="padding:6px"><button class="ghost" data-picksvc="' + esc(s.id) + '" style="padding:5px 8px;font-size:12px">صورة الخدمة</button></div></div>'
         + '<div style="flex:1;min-width:0"><div class="f3"><input data-f="name" value="' + esc(s.name) + '" placeholder="اسم الخدمة">'
         + '<input data-f="price" type="number" value="' + (s.price || 0) + '" placeholder="السعر">'
@@ -272,7 +276,7 @@ function api(path, opts) {
   function renderImages() {
     var act = state.gallery.filter(function (g) { return !g.archived; });
     $('#imgList').innerHTML = act.map(function (g, i) {
-      return '<div class="thumb"><img src="' + esc(img(g.image)) + '" alt="" loading="lazy">'
+      return '<div class="thumb">' + pic(g.image, '')
         + '<div class="cap"><input data-cap="' + esc(img(g.image)) + '" value="' + esc(g.caption || '') + '" placeholder="التعليق"></div>'
         + '<div class="acts"><button data-archimg="' + esc(img(g.image)) + '">حذف</button></div></div>';
     }).join('') || '<div class="empty">مفيش صور.</div>';
@@ -324,8 +328,8 @@ function api(path, opts) {
       return '<div class="card" data-case="' + esc(c.id) + '">'
         + '<div class="row"><span class="' + cls + '">' + st + '</span><span class="meta">' + (c.sessions ? c.sessions + ' جلسة' : '') + '</span></div>'
         + '<div class="f2" style="margin-top:8px">'
-        + '<div class="thumb"><img src="' + esc(img(c.before_image)) + '" alt="قبل"><div class="cap">قبل</div><div class="acts"><button class="ghost" data-pick="before_image">اختاري صورة</button></div></div>'
-        + '<div class="thumb"><img src="' + esc(img(c.after_image)) + '" alt="بعد"><div class="cap">بعد</div><div class="acts"><button class="ghost" data-pick="after_image">اختاري صورة</button></div></div>'
+        + '<div class="thumb">' + pic(c.before_image, 'قبل') + '<div class="cap">قبل</div><div class="acts"><button class="ghost" data-pick="before_image">اختاري صورة</button></div></div>'
+        + '<div class="thumb">' + pic(c.after_image, 'بعد') + '<div class="cap">بعد</div><div class="acts"><button class="ghost" data-pick="after_image">اختاري صورة</button></div></div>'
         + '</div>'
         + '<div class="f2" style="margin-top:8px"><select data-f="service">' + svcOpts(c.service) + '</select>'
         + '<input data-f="sessions" type="number" min="0" value="' + (c.sessions || 0) + '" placeholder="عدد الجلسات"></div>'
@@ -365,13 +369,13 @@ function api(path, opts) {
     var gal = state.gallery.filter(function (g) { return g.archived; });
     var med = state.archivedMedia || [];
     var html = gal.map(function (g) {
-      return '<div class="thumb"><img src="' + esc(img(g.image)) + '" alt="" loading="lazy">'
+      return '<div class="thumb">' + pic(g.image, '')
         + '<div class="cap">' + esc(g.caption || g.image) + '</div>'
         + '<div class="acts"><button class="ghost" data-rsimg="' + esc(img(g.image)) + '">رجّع</button>'
         + '<button class="danger" data-psimg="' + esc(img(g.image)) + '">امسح نهائي</button></div></div>';
     }).join('');
     html += med.map(function (m) {
-      return '<div class="thumb"><img src="' + esc(img(m.url)) + '" alt="" loading="lazy">'
+      return '<div class="thumb">' + pic(m.url, '')
         + '<div class="cap">' + esc(m.name) + ' · ' + kb(m.bytes) + '</div>'
         + '<div class="acts"><button class="ghost" data-rsmed="' + esc(m.id) + '">رجّع</button>'
         + '<button class="danger" data-psmed="' + esc(m.id) + '">امسح نهائي</button></div></div>';
