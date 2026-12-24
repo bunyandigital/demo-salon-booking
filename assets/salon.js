@@ -234,4 +234,18 @@
       ld.textContent = JSON.stringify(j);
     } catch (e) {}
   }
+
+  /* ---- mobile floating contact bar ---- */
+  (function () {
+    if (document.querySelector('.float-cta')) return;
+    var ph = (C.brand && C.brand.phone) || '';
+    var digits = String(ph).replace(/[^0-9+]/g, '');
+    var wa = digits ? 'https://wa.me/' + digits.replace(/^\+/, '') : '';
+    var bar = document.createElement('div');
+    bar.className = 'float-cta';
+    bar.innerHTML = (wa ? '<a class="f-wa" href="' + wa + '" target="_blank" rel="noopener">واتساب</a>' : '') +
+      (digits ? '<a class="f-tel" href="tel:' + digits + '">اتصلي</a>' : '') +
+      '<a class="f-book" href="contact.html#booking">احجزي</a>';
+    document.body.appendChild(bar);
+  })();
 })();
