@@ -112,7 +112,9 @@
     C.services.slice(0, limit).forEach(function (sv, i) {
       html += '<article class="svc" data-id="' + esc(sv.id) + '" data-name="' + esc(sv.name) +
         '" data-dur="' + num(sv.minutes, 45) + '" data-price="' + num(sv.price, 0) + '">' +
-        '<div class="svc-top"><span class="mono">' + LETTERS[i % LETTERS.length] + '</span><div><h3>' +
+        '<div class="svc-top">' + (sv.image
+          ? '<img class="svc-img" src="' + esc(sv.image) + '" alt="' + esc(sv.name) + '" loading="lazy" style="width:46px;height:46px;border-radius:14px;object-fit:cover;flex:0 0 auto">'
+          : '<span class="mono">' + LETTERS[i % LETTERS.length] + '</span>') + '<div><h3>' +
         esc(sv.name) + '</h3><div class="meta">' + num(sv.minutes, 45) + ' دقيقة</div></div></div>' +
         '<p>' + esc(sv.desc) + '</p>' +
         '<div class="svc-foot"><div class="price">' + num(sv.price, 0) + ' <small>ج.م</small></div>' +
