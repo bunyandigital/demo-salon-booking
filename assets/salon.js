@@ -115,9 +115,9 @@
 
   /* ---- services ---- */
   var SVC_IMG = {
-    haircut: '/images/hair-bob.webp',
-    color: '/images/hair-color.webp',
-    keratin: '/images/hair-updo.webp',
+    haircut: '/images/hair-blow.webp',
+    color: '/images/hair-updo.webp',
+    keratin: '/images/hair-bob.webp',
     makeup: '/images/makeup-portrait.webp',
     nails: '/images/nails-art.webp',
     facial: '/images/skin-mask.webp',
