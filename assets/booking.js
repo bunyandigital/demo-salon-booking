@@ -313,7 +313,9 @@
     renderDates();
     refreshNext();
   }).catch(function () {
-    card.innerHTML = '<div class="bs-empty">الحجز مش متاح دلوقتي. جرّبي تحديث الصفحة.</div>';
+    var wa = String((C.brand && C.brand.whatsapp) || '201060594850').replace(/[^0-9]/g, '');
+    card.innerHTML = '<div class="bs-empty">الحجز الأونلاين مش متاح دلوقتي. '
+      + '<a href="https://wa.me/' + wa + '">كلّمينا على واتساب</a> ونجزّي معاك الميعاد.</div>';
   });
 })();
 /* pick the first service by default so times show straight away */
