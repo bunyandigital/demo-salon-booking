@@ -71,6 +71,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       <button data-tab="services">الخدمات</button>
       <button data-tab="images">الصور</button>
       <button data-tab="offers">العروض</button>
+      <button data-tab="cases">قبل وبعد</button>
       <button data-tab="trash">المحذوف</button>
       <button data-tab="settings">الإعدادات</button>
     </div>
@@ -110,6 +111,12 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       <div id="offerList"></div>
     </div>
 
+    <div id="tab-cases" class="hide">
+      <div class="bar"><button id="addCase">+ حالة جديدة</button><span class="meta" id="caseCount"></span></div>
+      <div class="note" style="margin-bottom:10px">مفيش نشر من غير موافقة كتابية: اسم صاحبة الصورة وتاريخ الموافقة لازم يتكتبوا، وزرار الحفظ بيفضل مقفول لحد ما يتكتبوا.</div>
+      <div id="caseList"></div>
+    </div>
+
     <div id="tab-trash" class="hide">
       <fieldset><legend>حجوزات محذوفة</legend><div id="trashBookings"></div></fieldset>
       <fieldset><legend>خدمات محذوفة</legend><div id="trashServices"></div></fieldset>
@@ -145,7 +152,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
   var API = 'https://salon-booking-api.bunyandigital.workers.dev';
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var token = '';
-  var state = { tab: 'home', bookings: [], services: [], gallery: [], offers: [], media: [], archivedBookings: [], archivedMedia: [], overview: null, settings: null };
+  var state = { tab: 'home', bookings: [], services: [], gallery: [], offers: [], cases: [], media: [], archivedBookings: [], archivedMedia: [], overview: null, settings: null };
 
   function api(path, opts) {
     opts = opts || {};
@@ -188,7 +195,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     var b = e.target.closest('button[data-tab]'); if (!b) return;
     state.tab = b.getAttribute('data-tab');
     [].forEach.call($('#tabs').children, function (x) { x.classList.toggle('on', x === b); });
-    ['home', 'bookings', 'services', 'images', 'offers', 'trash', 'settings'].forEach(function (t) {
+    ['home', 'bookings', 'services', 'images', 'offers', 'cases', 'trash', 'settings'].forEach(function (t) {
       $('#tab-' + t).classList.toggle('hide', t !== state.tab);
     });
   };
@@ -202,6 +209,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     api('/api/admin/content?key=gallery').then(function (r) { if (r.ok) { state.gallery = r.body.items || []; renderImages(); renderTrashImages(); } });
     api('/api/admin/media?scope=archived').then(function (r) { if (r.ok) { state.archivedMedia = r.body.items || []; renderTrashImages(); } });
     api('/api/admin/content?key=offers').then(function (r) { if (r.ok) { state.offers = r.body.items || []; renderOffers(); } });
+    api('/api/admin/content?key=cases').then(function (r) { if (r.ok) { state.cases = r.body.items || []; renderCases(); } });
     api('/api/admin/settings').then(function (r) {
       if (!r.ok) return;
       var days = r.body.retention_days, on = !!r.body.auto_archive_enabled;
@@ -224,6 +232,7 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       ['صور محذوفة', o.gallery.archived],
       ['عروض شغالة', (o.offers && o.offers.active) || 0],
       ['عروض موقوفة', (o.offers && o.offers.paused) || 0],
+      ['قبل وبعد', (o.cases && o.cases.active) || 0],
       ['حجم الصور', kb(o.media.bytes)]
     ].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
   }
@@ -289,6 +298,42 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
         + '<button class="ghost" data-pauseoffer="' + esc(o.id) + '">' + (o.paused ? 'شغّل' : 'إيقاف مؤقت') + '</button>'
         + '<button class="danger" data-archoffer="' + esc(o.id) + '">حذف</button></div></div>';
     }).join('') || '<div class="empty">مفيش عروض.</div>';
+  }
+
+  function caseReady(c) {
+    return !!(c.before_image && c.after_image && String(c.consent_name || '').trim() && c.consent_date);
+  }
+  function renderCases() {
+    var list = (state.cases || []).filter(function (c) { return !c.archived; });
+    $('#caseCount').textContent = list.length ? list.length + ' حالة' : '';
+    var svcOpts = function (sel) {
+      return (state.services || []).filter(function (s) { return !s.archived; }).map(function (s) {
+        return '<option value="' + esc(s.id) + '"' + (s.id === sel ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+      }).join('');
+    };
+    $('#caseList').innerHTML = list.map(function (c) {
+      var ok = caseReady(c);
+      var st = c.archived ? 'محذوف' : !ok ? 'من غير موافقة' : c.paused ? 'موقوف' : 'منشور';
+      var cls = st === 'منشور' ? 'pill' : 'pill bad';
+      return '<div class="card" data-case="' + esc(c.id) + '">'
+        + '<div class="row"><span class="' + cls + '">' + st + '</span><span class="meta">' + (c.sessions ? c.sessions + ' جلسة' : '') + '</span></div>'
+        + '<div class="f2" style="margin-top:8px">'
+        + '<div class="thumb"><img src="' + esc(c.before_image || '') + '" alt="قبل"><div class="cap">قبل</div><div class="acts"><button class="ghost" data-pick="before_image">اختاري صورة</button></div></div>'
+        + '<div class="thumb"><img src="' + esc(c.after_image || '') + '" alt="بعد"><div class="cap">بعد</div><div class="acts"><button class="ghost" data-pick="after_image">اختاري صورة</button></div></div>'
+        + '</div>'
+        + '<div class="f2" style="margin-top:8px"><select data-f="service">' + svcOpts(c.service) + '</select>'
+        + '<input data-f="sessions" type="number" min="0" value="' + (c.sessions || 0) + '" placeholder="عدد الجلسات"></div>'
+        + '<div style="margin-top:8px"><textarea data-f="desc" placeholder="وصف قصير">' + esc(c.desc || '') + '</textarea></div>'
+        + '<fieldset style="margin-top:10px"><legend>الموافقة الكتابية (إلزامية)</legend>'
+        + '<input data-f="consent_name" value="' + esc(c.consent_name || '') + '" placeholder="اسم صاحبة الصورة">'
+        + '<div class="f2" style="margin-top:8px"><input data-f="consent_date" type="date" value="' + esc(c.consent_date || '') + '">'
+        + '<button data-savecase="' + esc(c.id) + '"' + (ok ? '' : ' disabled') + '>حفظ</button></div>'
+        + '<div class="note" data-why="' + esc(c.id) + '">' + (ok ? '' : 'مش هينفع نحفظ قبل ما نكتب اسم صاحبة الصورة وتاريخ الموافقة.') + '</div>'
+        + '</fieldset>'
+        + '<div class="bar" style="margin:10px 0 0">'
+        + '<button class="ghost" data-pausecase="' + esc(c.id) + '">' + (c.paused ? 'شغّل' : 'إيقاف مؤقت') + '</button>'
+        + '<button class="danger" data-archcase="' + esc(c.id) + '">حذف</button></div></div>';
+    }).join('') || '<div class="empty">مفيش حالات.</div>';
   }
 
   function renderTrashBookings() {
@@ -396,6 +441,34 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
         return o.id === t.dataset.archoffer ? Object.assign({}, o, { archived: true }) : o;
       }), 'اتحذف');
     }
+    if (t.dataset.savecase) {
+      var cc = t.closest('[data-case]');
+      saveCases(state.cases.map(function (c) {
+        if (c.id !== t.dataset.savecase) return c;
+        return Object.assign({}, c, {
+          service: cc.querySelector('[data-f=service]').value,
+          sessions: Number(cc.querySelector('[data-f=sessions]').value) || 0,
+          desc: cc.querySelector('[data-f=desc]').value.trim(),
+          consent_name: cc.querySelector('[data-f=consent_name]').value.trim(),
+          consent_date: cc.querySelector('[data-f=consent_date]').value || ''
+        });
+      }), 'اتحفظت الحالة');
+    }
+    if (t.dataset.pausecase) {
+      saveCases(state.cases.map(function (c) { return c.id === t.dataset.pausecase ? Object.assign({}, c, { paused: !c.paused }) : c; }), 'اتغيّرت الحالة');
+    }
+    if (t.dataset.archcase) {
+      if (!confirm('تحذف الحالة؟ هتروح تاب «المحذوف» وتختفي من الموقع.')) return;
+      saveCases(state.cases.map(function (c) { return c.id === t.dataset.archcase ? Object.assign({}, c, { archived: true }) : c; }), 'اتحذفت');
+    }
+    if (t.dataset.pick) {
+      var cardEl = t.closest('[data-case]');
+      var id = cardEl.getAttribute('data-case');
+      var field = t.dataset.pick;
+      pickImage(function (url) {
+        saveCases(state.cases.map(function (c) { return c.id === id ? Object.assign({}, c, { [field]: url }) : c; }), 'اتضافت الصورة');
+      });
+    }
     if (t.dataset.archimg) {
       if (!confirm('تحذف الصورة من المعرض؟ هتروح تاب «المحذوف».')) return;
       saveGallery(state.gallery.map(function (g) { return g.image === t.dataset.archimg ? Object.assign({}, g, { archived: true }) : g; }));
@@ -426,6 +499,64 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
       if (r.ok) { if (msg) toast(msg); loadAll(); } else alert('مش عارف أحفظ: ' + (r.body.error || r.status));
     });
   }
+  function saveCases(items, msg) {
+    api('/api/admin/content', { body: { key: 'cases', items: items } }).then(function (r) {
+      if (!r.ok) {
+        if (r.body && r.body.error === 'consent_required') { alert('مش هينفع نحفظ من غير اسم صاحبة الصورة وتاريخ الموافقة الكتابية.'); return; }
+        alert('مش عارف أحفظ: ' + (r.body.error || r.status));
+        return;
+      }
+      if (msg) toast(msg);
+      loadAll();
+    });
+  }
+
+  function pickImage(cb) {
+    var inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    inp.onchange = function () {
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      toast('بضغط الصورة…');
+      uploadWebp(f).then(function (url) { cb(url); }).catch(function (e) { alert('الرفع فشل: ' + e.message); });
+    };
+    inp.click();
+  }
+
+  function uploadWebp(file) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      var url = URL.createObjectURL(file);
+      img.onload = function () {
+        URL.revokeObjectURL(url);
+        var max = 1400, w = img.naturalWidth, h = img.naturalHeight;
+        if (Math.max(w, h) > max) { var k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+        var c = document.createElement('canvas'); c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        var q = 0.82;
+        (function attempt() {
+          c.toBlob(function (blob) {
+            if (!blob) return reject(new Error('مش قادر يضغط الصورة'));
+            if (blob.size > 500 * 1024 && q > 0.4) { q -= 0.12; return attempt(); }
+            if (blob.size > 500 * 1024) return reject(new Error('الصورة كبيرة أوي بعد الضغط'));
+            var fr = new FileReader();
+            fr.onload = function () {
+              api('/api/admin/media', { body: { name: (file.name || 'image').replace(/\.[^.]+$/, '') + '.webp', data: fr.result } })
+                .then(function (r) {
+                  if (!r.ok) return reject(new Error(r.body.error || ('http ' + r.status)));
+                  resolve(r.body.url);
+                });
+            };
+            fr.readAsDataURL(blob);
+          }, 'image/webp', q);
+        })();
+      };
+      img.onerror = function () { reject(new Error('مش قادر أقرا الصورة')); };
+      img.src = url;
+    });
+  }
+
   function saveOffers(items, msg) {
     api('/api/admin/content', { body: { key: 'offers', items: items } }).then(function (r) {
       if (r.ok) { if (msg) toast(msg); loadAll(); } else alert('مش عارف أحفظ: ' + (r.body.error || r.status));
@@ -443,6 +574,12 @@ legend{font-size:13px;color:var(--muted);padding:0 6px}
     var id = 's-' + Math.random().toString(36).slice(2, 7);
     var items = state.services.concat([{ id: id, name: 'خدمة جديدة', price: 0, minutes: 30, desc: '', archived: false }]);
     saveServices(items, 'اتضافت خدمة');
+  };
+
+  $('#addCase').onclick = function () {
+    var id = 'c-' + Math.random().toString(36).slice(2, 7);
+    var first = (state.services || []).filter(function (s) { return !s.archived; })[0];
+    saveCases(state.cases.concat([{ id: id, before_image: '', after_image: '', service: first ? first.id : '', desc: '', sessions: 1, consent_name: '', consent_date: '', paused: false, archived: false }]), 'اتضافت حالة — كمّلي الصور والموافقة');
   };
 
   $('#addOffer').onclick = function () {
