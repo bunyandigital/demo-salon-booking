@@ -413,3 +413,19 @@ body{counter-reset:sec}
 @media(prefers-reduced-motion:reduce){.top .nav,.nav-toggle span{transition:none}}
 .arch{overflow:hidden;background:#fff}
 .arch img{width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block}
+
+/* v6: header polish — quiet monogram, brand-first hierarchy */
+.top .top-in{padding:12px 20px; gap:14px}
+.top .brand{gap:12px}
+.top .brand-mark{
+  width:40px; height:40px; border-radius:50%;
+  background:#fff; border:1px solid rgba(107,58,74,.26);
+  font-size:17px; letter-spacing:.4px; box-shadow:0 1px 2px rgba(107,58,74,.06);
+}
+.top .brand-name{font-size:22px; line-height:1.1; letter-spacing:-.2px}
+.top .brand-sub{font-size:10.5px; letter-spacing:.15px; opacity:.9}
+@media(max-width:719px){
+  .top .top-in{padding:11px 16px}
+  .top .brand-name{font-size:21px}
+  .top .brand-mark{width:38px;height:38px;font-size:16px}
+}
