@@ -57,6 +57,30 @@
   }
 }
 </script>
+<style>
+/* ---- before / after ---- */
+.ba-wrap{margin:26px 0 6px}
+.ba-note{font-size:12.5px;color:#7b8a85;margin:0 0 10px}
+.ba-filters{display:flex;gap:8px;overflow-x:auto;padding:0 2px 6px;margin-bottom:12px}
+.ba-chip{background:#fff;border:1px solid #d9e3df;color:#7a4a52;border-radius:999px;padding:7px 14px;font-size:13.5px;font-weight:700;white-space:nowrap;font-family:inherit}
+.ba-chip.on{background:#7a4a52;color:#fff;border-color:#7a4a52}
+.ba-grid{display:grid;gap:14px}
+.ba-case{margin:0;background:#fff;border:1px solid #ece4e6;border-radius:14px;overflow:hidden}
+.ba-frame{position:relative;aspect-ratio:4/3;min-height:240px;overflow:hidden;background:#f4eef0;touch-action:pan-y;--p:50}
+.ba-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block}
+.ba-before{filter:saturate(.62) contrast(.92) brightness(.95) blur(.4px)}
+.ba-after{clip-path:inset(0 0 0 calc(var(--p) * 1%))}
+.ba-tag{position:absolute;top:10px;font-size:12px;font-weight:800;background:rgba(40,25,30,.7);color:#fff;border-radius:999px;padding:3px 10px}
+.ba-tag-before{right:10px}
+.ba-tag-after{left:10px}
+.ba-handle{position:absolute;top:0;bottom:0;left:50%;width:2px;transform:translateX(-1px);cursor:ew-resize;touch-action:none}
+.ba-line{position:absolute;inset:0;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.08)}
+.ba-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:38px;height:38px;border-radius:50%;background:#fff;color:#7a4a52;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.22);font-size:15px}
+.ba-case figcaption{padding:10px 12px;font-size:14px}
+.ba-cap{display:block;color:#6b5b60;font-size:13px;margin-top:3px}
+@media(min-width:640px){.ba-grid{grid-template-columns:1fr 1fr}}
+
+</style>
 </head>
 <body>
 <div class="demo-bar">نموذج تجريبي من <b>بنيان</b> — البيانات والأسعار والصور للتوضيح.</div>
@@ -166,6 +190,20 @@
   </div>
 </section>
 
+<section class="section" id="before-after">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">النتائج</div>
+      <h2>قبل وبعد</h2>
+    </div>
+    <div class="ba-wrap" id="baBox" hidden>
+      <p class="ba-note">صور توضيحية للنموذج — مش نتايج حقيقية. في النسخة النهائية بتحط صور الشغل بموافقة العميلة الكتابية، بنفس الإضاءة والزاوية، وبدون أي تعديل.</p>
+      <div class="ba-filters" id="baFilters"></div>
+      <div class="ba-grid" id="baGrid"></div>
+    </div>
+  </div>
+</section>
+
 <section class="book" id="booking">
   <div class="wrap">
     <div class="section-head">
@@ -253,5 +291,6 @@
 <script src="assets/salon.js"></script>
 <script src="assets/booking.js?v=20261224b" data-api="https://salon-booking-api.bunyandigital.workers.dev"></script>
 
+<script src="assets/ba.js?v=1" defer></script>
 </body>
 </html>
