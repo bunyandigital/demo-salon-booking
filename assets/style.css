@@ -376,3 +376,15 @@ h3{font-size:clamp(1.1rem,1.5vw,1.3rem);line-height:1.45}
   .svc-media{aspect-ratio:16/9}
 }
 @media(prefers-reduced-motion:reduce){.svc,.svc-media img{transition:none}}
+
+/* numbered section eyebrows + mobile floating contact bar */
+body{counter-reset:sec}
+.section .section-head .eyebrow{counter-increment:sec;display:inline-flex;align-items:center;gap:9px}
+.section .section-head .eyebrow::before{content:counter(sec,decimal-leading-zero);font-variant-numeric:tabular-nums;opacity:.5;font-weight:800;letter-spacing:0}
+.float-cta{display:none}
+@media(max-width:759px){
+  .float-cta{display:flex;gap:8px;position:fixed;inset:auto 0 0 0;z-index:60;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:rgba(252,247,242,.97);border-top:1px solid var(--line);backdrop-filter:blur(10px)}
+  .float-cta a{flex:1;text-align:center;border-radius:999px;padding:12px 8px;font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--plum);color:var(--plum);background:#fff}
+  .float-cta a.f-book{background:var(--plum);color:#fff}
+  body{padding-bottom:74px}
+}
