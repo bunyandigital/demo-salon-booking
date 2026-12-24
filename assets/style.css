@@ -443,3 +443,14 @@ body{counter-reset:sec}
 .bookbar .bb-wa{width:46px;height:46px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#3f7a52;flex:0 0 auto}
 .bookbar .bb-wa svg{width:22px;height:22px;display:block}
 @media(max-width:719px){.bookbar{display:flex} body{padding-bottom:74px}}
+
+/* v8: header order — brand at the reading start, menu at the far end */
+@media(min-width:720px){
+  .top .brand{order:0}
+  .top .nav{order:1;margin-inline-start:auto}
+  .top .nav-cta{order:2}
+}
+@media(max-width:719px){
+  .top .brand{order:0;margin-inline-end:auto}
+  .top .nav-toggle{order:2}
+}
