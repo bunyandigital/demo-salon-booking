@@ -25,8 +25,10 @@
   ['services_page', 'about_page', 'gallery_page', 'contact_page', 'footer'].forEach(function (k) {
     if (pages && pages[k]) C[k] = pages[k];
   });
-  C.services = services || [];
-  C.gallery = gallery || [];
+  /* content edited in the dashboard lives in the API; the repo JSON is the fallback */
+  var live = window.__salonContent || null;
+  C.services = (live && live.services && live.services.length ? live.services : services) || [];
+  C.gallery = (live && live.gallery && live.gallery.length ? live.gallery : gallery) || [];
   C.hours = hours || [];
   C.booking = booking || {};
   window.SALON = C;
