@@ -114,21 +114,43 @@
   }
 
   /* ---- services ---- */
-  var LETTERS = ['ق', 'ص', 'ك', 'م', 'ن', 'ب', 'ح', 'ت'];
+  var SVC_IMG = {
+    haircut: '/images/hair-bob.webp',
+    color: '/images/hair-color.webp',
+    keratin: '/images/hair-updo.webp',
+    makeup: '/images/makeup-portrait.webp',
+    nails: '/images/nails-art.webp',
+    facial: '/images/skin-mask.webp',
+    blowdry: '/images/hair-blow.webp',
+    bride: '/images/hair-updo.webp'
+  };
+  function svcImage(sv, i) {
+    if (sv.image) return sv.image.indexOf('http') === 0 ? sv.image : rel(sv.image);
+    if (SVC_IMG[sv.id]) return rel(SVC_IMG[sv.id]);
+    if (C.gallery && C.gallery.length) {
+      var g = C.gallery[i % C.gallery.length];
+      if (g && g.image) return g.image.indexOf('http') === 0 ? g.image : rel(g.image);
+    }
+    return '';
+  }
   Array.prototype.forEach.call(document.querySelectorAll('[data-services]'), function (grid) {
     if (!C.services || !C.services.length) return;
     var limit = parseInt(grid.getAttribute('data-limit'), 10) || C.services.length;
     var html = '';
     C.services.slice(0, limit).forEach(function (sv, i) {
+      var img = svcImage(sv, i);
       html += '<article class="svc" data-id="' + esc(sv.id) + '" data-name="' + esc(sv.name) +
         '" data-dur="' + num(sv.minutes, 45) + '" data-price="' + num(sv.price, 0) + '">' +
-        '<div class="svc-top">' + (sv.image
-          ? '<img class="svc-img" src="' + esc(sv.image.indexOf('http') === 0 ? sv.image : rel(sv.image)) + '" alt="' + esc(sv.name) + '" loading="lazy" style="width:46px;height:46px;border-radius:14px;object-fit:cover;flex:0 0 auto">'
-          : '<span class="mono">' + LETTERS[i % LETTERS.length] + '</span>') + '<div><h3>' +
-        esc(sv.name) + '</h3><div class="meta">' + num(sv.minutes, 45) + ' دقيقة</div></div></div>' +
-        '<p>' + esc(sv.desc) + '</p>' +
-        '<div class="svc-foot"><div class="price">' + num(sv.price, 0) + ' <small>ج.م</small></div>' +
-        '<a class="pick" href="contact.html#booking">احجزي</a></div></article>';
+        '<div class="svc-media">' + (img
+          ? '<img src="' + esc(img) + '" alt="' + esc(sv.name) + '" loading="lazy">'
+          : '<span class="mono">' + esc(sv.name.charAt(0)) + '</span>') + '</div>' +
+        '<div class="svc-body">' +
+          '<div class="svc-top"><h3>' + esc(sv.name) + '</h3>' +
+            '<span class="dur">' + num(sv.minutes, 45) + ' دقيقة</span></div>' +
+          '<p>' + esc(sv.desc) + '</p>' +
+          '<div class="svc-foot"><div class="price">' + num(sv.price, 0) + ' <small>ج.م</small></div>' +
+            '<a class="pick" href="contact.html#booking">احجزي</a></div>' +
+        '</div></article>';
     });
     grid.innerHTML = html;
   });
