@@ -42,6 +42,7 @@
   var css = ''
     + '.bs{display:grid; gap:14px; min-width:0; width:100%; max-width:100%}'
     + '.bs *{box-sizing:border-box}'
+    + '.bs>div{min-width:0; max-width:100%}'
     + '.bs-label{font-size:13px; font-weight:700; color:var(--plum,#6B3A4A); margin-bottom:6px; display:block}'
     + '.bs-chips{display:flex; flex-wrap:wrap; gap:8px; min-width:0}'
     + '.bs-chip{box-sizing:border-box; max-width:100%; border:1px solid var(--line,#E7DAD5); background:var(--surface,#fff); color:var(--ink,#2A2226);'
