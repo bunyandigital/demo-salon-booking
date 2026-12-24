@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة تحكم الصالون</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--ink:#2A2226;--muted:#7C6A70;--line:#EDE0D8;--brand:#A45E3A;--cream:#FAF5ED;--ok:#2E7D5B;--bad:#B03A48;--soft:#FBEFEA}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:"Tajawal",system-ui,-apple-system,sans-serif;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 60px}
+h1{font-size:20px;margin:0 0 2px}
+p.sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+input,select,textarea,button{font-family:inherit;font-size:15px}
+input,textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;color:inherit}
+textarea{min-height:64px;resize:vertical}
+button{padding:10px 16px;border-radius:999px;border:1px solid transparent;background:var(--brand);color:#fff;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--brand);border-color:var(--line)}
+button.danger{background:#fff;color:var(--bad);border-color:#F0C9CE}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;-webkit-overflow-scrolling:touch}
+.tabs button{white-space:nowrap;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:600;padding:9px 14px}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 12px}
+.stat b{display:block;font-size:22px;line-height:1.2}
+.stat span{font-size:12.5px;color:var(--muted)}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.meta{color:var(--muted);font-size:13px}
+.code{font-family:ui-monospace,monospace;font-size:12.5px;color:var(--brand)}
+.empty{color:var(--muted);padding:14px 0;font-size:14px}
+.err{color:var(--bad);font-size:13.5px;margin-top:8px}
+.hide{display:none!important}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.thumb{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.thumb img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;background:#F3EAE2}
+.thumb .cap{padding:8px 9px;font-size:12.5px}
+.thumb .acts{display:flex;gap:6px;padding:0 9px 9px}
+.thumb .acts button{padding:6px 10px;font-size:12.5px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--soft);color:var(--brand)}
+.pill.bad{background:#FDEEF0;color:var(--bad)}
+.note{font-size:12.5px;color:var(--muted);margin-top:6px}
+fieldset{border:1px solid var(--line);border-radius:14px;padding:10px;margin:0 0 10px}
+legend{font-size:13px;color:var(--muted);padding:0 6px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+@media(max-width:520px){.f3{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">لوحة تحكم الصالون</h1>
+  <p class="sub">إدارة الحجوزات والخدمات والصور من الموبايل. كل حذف بيروح تاب «المحذوف» ويرجع منه.</p>
+
+  <div id="login">
+    <div class="card">
+      <label class="meta">التوكن</label>
+      <input id="token" type="password" placeholder="التوكن" autocomplete="current-password">
+      <div style="margin-top:10px"><button id="go">افتح اللوحة</button></div>
+      <div class="err hide" id="loginErr"></div>
+    </div>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="tabs" id="tabs">
+      <button data-tab="home" class="on">نظرة عامة</button>
+      <button data-tab="bookings">الحجوزات</button>
+      <button data-tab="services">الخدمات</button>
+      <button data-tab="images">الصور</button>
+      <button data-tab="trash">المحذوف</button>
+      <button data-tab="settings">الإعدادات</button>
+    </div>
+
+    <div id="tab-home">
+      <div class="grid" id="stats"></div>
+      <div class="card">
+        <div class="row"><b>تنظيف الحجوزات القديمة</b><span class="pill" id="retPill"></span></div>
+        <p class="note">بيمسح الحجوزات الأقدم من المدة المحددة وينقلها لتاب «المحذوف»، عشان قاعدة البيانات متكبرش لوحدها. بيشتغل كمان تلقائيًا مرة كل يوم.</p>
+        <div class="bar" style="margin-top:10px"><button id="cleanup">امسح القديم</button><button class="ghost" id="refresh">تحديث</button><button class="ghost" id="out">خروج</button></div>
+        <div class="err hide" id="homeErr"></div>
+      </div>
+    </div>
+
+    <div id="tab-bookings" class="hide">
+      <div class="row" style="margin-bottom:8px"><span class="meta" id="bookCount"></span></div>
+      <div id="bookList"></div>
+    </div>
+
+    <div id="tab-services" class="hide">
+      <div class="bar"><button id="addSvc">+ خدمة جديدة</button><span class="meta" id="svcCount"></span></div>
+      <div id="svcList"></div>
+    </div>
+
+    <div id="tab-images" class="hide">
+      <div class="card">
+        <b>ارفع صورة</b>
+        <p class="note">بتتحول WebP وبتتصغّر تلقائيًا قبل الرفع. أقصى حجم بعد الضغط 500 كيلوبايت.</p>
+        <input id="file" type="file" accept="image/*" style="margin-top:8px">
+        <div id="upStatus" class="note"></div>
+      </div>
+      <div class="thumbs" id="imgList"></div>
+    </div>
+
+    <div id="tab-trash" class="hide">
+      <fieldset><legend>حجوزات محذوفة</legend><div id="trashBookings"></div></fieldset>
+      <fieldset><legend>خدمات محذوفة</legend><div id="trashServices"></div></fieldset>
+      <fieldset><legend>صور محذوفة</legend><div id="trashImages"></div></fieldset>
+    </div>
+
+    <div id="tab-settings" class="hide">
+      <div class="card">
+        <b>مدة الاحتفاظ بالحجوزات</b>
+        <p class="note">الحجوزات الأقدم من كده بتتنقل تلقائيًا لتاب «المحذوف».</p>
+        <div class="f2" style="margin-top:8px">
+          <input id="retInput" type="number" min="1" max="3650" step="1">
+          <button id="retSave">حفظ المدة</button>
+        </div>
+        <div class="err hide" id="setErr"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var API = 'https://salon-booking-api.bunyandigital.workers.dev';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var token = '';
+  var state = { tab: 'home', bookings: [], services: [], gallery: [], media: [], archivedBookings: [], archivedMedia: [], overview: null };
+
+  function api(path, opts) {
+    opts = opts || {};
+    var url = API + path + (path.indexOf('?') > -1 ? '&' : '?') + 'token=' + encodeURIComponent(token);
+    if (opts.body) { opts.headers = { 'content-type': 'application/json' }; opts.body = JSON.stringify(opts.body); opts.method = opts.method || 'POST'; }
+    return fetch(url, opts).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+    });
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function fmt(min) { var h = Math.floor(min / 60), m = min % 60, ap = h < 12 ? 'ص' : 'م', hh = h % 12; if (hh === 0) hh = 12; return hh + ':' + ('0' + m).slice(-2) + ' ' + ap; }
+  var WD = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+  function dayLabel(d) { var x = new Date(d + 'T00:00:00Z'); return WD[x.getUTCDay()] + ' ' + x.getUTCDate() + '/' + (x.getUTCMonth() + 1); }
+  function kb(n) { return (Math.round(n / 1024)) + ' ك.ب'; }
+  function err(el, msg) { var e = $(el); if (!e) return; e.textContent = msg || ''; e.className = msg ? 'err' : 'err hide'; }
+
+  /* ---------- login ---------- */
+  function boot() {
+    token = sessionStorage.getItem('salon.dash.token') || '';
+    if (!token) return;
+    api('/api/admin/overview').then(function (r) {
+      if (r.ok) { $('#login').classList.add('hide'); $('#app').classList.remove('hide'); loadAll(); }
+      else { sessionStorage.removeItem('salon.dash.token'); token = ''; }
+    });
+  }
+  $('#go').onclick = function () {
+    token = $('#token').value.trim();
+    if (!token) return;
+    api('/api/admin/overview').then(function (r) {
+      if (r.ok) { sessionStorage.setItem('salon.dash.token', token); $('#login').classList.add('hide'); $('#app').classList.remove('hide'); loadAll(); }
+      else err('#loginErr', 'التوكن غلط.');
+    }).catch(function () { err('#loginErr', 'مش قادر أوصل للسيرفر.'); });
+  };
+  $('#out').onclick = function () { sessionStorage.removeItem('salon.dash.token'); location.reload(); };
+  $('#refresh').onclick = function () { loadAll(); };
+
+  /* ---------- tabs ---------- */
+  $('#tabs').onclick = function (e) {
+    var b = e.target.closest('button[data-tab]'); if (!b) return;
+    state.tab = b.getAttribute('data-tab');
+    [].forEach.call($('#tabs').children, function (x) { x.classList.toggle('on', x === b); });
+    ['home', 'bookings', 'services', 'images', 'trash', 'settings'].forEach(function (t) {
+      $('#tab-' + t).classList.toggle('hide', t !== state.tab);
+    });
+  };
+
+  /* ---------- loaders ---------- */
+  function loadAll() {
+    api('/api/admin/overview').then(function (r) { if (r.ok) { state.overview = r.body; renderStats(); } });
+    api('/api/admin/bookings?scope=active').then(function (r) { if (r.ok) { state.bookings = r.body.bookings || []; renderBookings(); } });
+    api('/api/admin/bookings?scope=archived').then(function (r) { if (r.ok) { state.archivedBookings = r.body.bookings || []; renderTrashBookings(); } });
+    api('/api/admin/content?key=services').then(function (r) { if (r.ok) { state.services = r.body.items || []; renderServices(); renderTrashServices(); } });
+    api('/api/admin/content?key=gallery').then(function (r) { if (r.ok) { state.gallery = r.body.items || []; renderImages(); renderTrashImages(); } });
+    api('/api/admin/media?scope=archived').then(function (r) { if (r.ok) { state.archivedMedia = r.body.items || []; renderTrashImages(); } });
+    api('/api/admin/settings').then(function (r) { if (r.ok) { $('#retInput').value = r.body.retention_days; $('#retPill').textContent = r.body.retention_days + ' يوم'; } });
+  }
+
+  function renderStats() {
+    var o = state.overview; if (!o) return;
+    $('#stats').innerHTML = [
+      ['حجوزات جاية', o.bookings.active],
+      ['حجوزات محذوفة', o.bookings.archived],
+      ['خدمات', o.services.active],
+      ['خدمات محذوفة', o.services.archived],
+      ['صور', o.gallery.active],
+      ['صور محذوفة', o.gallery.archived],
+      ['حجم الصور', kb(o.media.bytes)]
+    ].map(function (x) { return '<div class="stat"><b>' + x[1] + '</b><span>' + x[0] + '</span></div>'; }).join('');
+  }
+
+  function renderBookings() {
+    var list = state.bookings;
+    $('#bookCount').textContent = list.length ? list.length + ' حجز' : '';
+    $('#bookList').innerHTML = list.length ? list.map(function (b) {
+      return '<div class="card"><div class="row"><span><b>' + dayLabel(b.date) + ' — ' + fmt(b.start) + '</b>'
+        + '<div class="meta">' + esc(b.service_name) + ' · ' + b.dur + ' دقيقة · ' + b.price + ' ج.م</div>'
+        + '<div class="meta">' + esc(b.name) + ' · <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a></div></span>'
+        + '<span class="code">' + esc(b.code) + '</span></div>'
+        + '<div class="bar" style="margin:10px 0 0"><button class="danger" data-arch="' + esc(b.code) + '">حذف</button></div></div>';
+    }).join('') : '<div class="empty">مفيش حجوزات جاية.</div>';
+  }
+
+  function renderServices() {
+    var act = state.services.filter(function (s) { return !s.archived; });
+    $('#svcCount').textContent = act.length + ' خدمة';
+    $('#svcList').innerHTML = act.map(function (s) {
+      return '<div class="card" data-svc="' + esc(s.id) + '">'
+        + '<div class="f3"><input data-f="name" value="' + esc(s.name) + '" placeholder="اسم الخدمة">'
+        + '<input data-f="price" type="number" value="' + (s.price || 0) + '" placeholder="السعر">'
+        + '<input data-f="minutes" type="number" value="' + (s.minutes || 30) + '" placeholder="الدقايق"></div>'
+        + '<textarea data-f="desc" placeholder="وصف قصير" style="margin-top:8px">' + esc(s.desc || '') + '</textarea>'
+        + '<div class="bar" style="margin:10px 0 0"><button data-save="' + esc(s.id) + '">حفظ</button>'
+        + '<button class="danger" data-archsvc="' + esc(s.id) + '">حذف</button></div></div>';
+    }).join('') || '<div class="empty">مفيش خدمات.</div>';
+  }
+
+  function renderImages() {
+    var act = state.gallery.filter(function (g) { return !g.archived; });
+    $('#imgList').innerHTML = act.map(function (g, i) {
+      return '<div class="thumb"><img src="' + esc(g.image) + '" alt="" loading="lazy">'
+        + '<div class="cap"><input data-cap="' + esc(g.image) + '" value="' + esc(g.caption || '') + '" placeholder="التعليق"></div>'
+        + '<div class="acts"><button data-archimg="' + esc(g.image) + '">حذف</button></div></div>';
+    }).join('') || '<div class="empty">مفيش صور.</div>';
+  }
+
+  function renderTrashBookings() {
+    var list = state.archivedBookings;
+    $('#trashBookings').innerHTML = list.length ? list.map(function (b) {
+      return '<div class="card"><div class="row"><span><b>' + dayLabel(b.date) + ' — ' + fmt(b.start) + '</b>'
+        + '<div class="meta">' + esc(b.service_name) + ' · ' + esc(b.name) + '</div></span><span class="code">' + esc(b.code) + '</span></div>'
+        + '<div class="bar" style="margin:8px 0 0"><button class="ghost" data-restore="' + esc(b.code) + '">رجّع</button>'
+        + '<button class="danger" data-purge="' + esc(b.code) + '">امسح نهائي</button></div></div>';
+    }).join('') : '<div class="empty">مفيش حجوزات محذوفة.</div>';
+  }
+
+  function renderTrashServices() {
+    var list = state.services.filter(function (s) { return s.archived; });
+    $('#trashServices').innerHTML = list.length ? list.map(function (s) {
+      return '<div class="card"><div class="row"><b>' + esc(s.name) + '</b><span class="meta">' + (s.price || 0) + ' ج.م</span></div>'
+        + '<div class="bar" style="margin:8px 0 0"><button class="ghost" data-rssvc="' + esc(s.id) + '">رجّع</button>'
+        + '<button class="danger" data-pssvc="' + esc(s.id) + '">امسح نهائي</button></div></div>';
+    }).join('') : '<div class="empty">مفيش خدمات محذوفة.</div>';
+  }
+
+  function renderTrashImages() {
+    var gal = state.gallery.filter(function (g) { return g.archived; });
+    var med = state.archivedMedia || [];
+    var html = gal.map(function (g) {
+      return '<div class="thumb"><img src="' + esc(g.image) + '" alt="" loading="lazy">'
+        + '<div class="cap">' + esc(g.caption || g.image) + '</div>'
+        + '<div class="acts"><button class="ghost" data-rsimg="' + esc(g.image) + '">رجّع</button>'
+        + '<button class="danger" data-psimg="' + esc(g.image) + '">امسح نهائي</button></div></div>';
+    }).join('');
+    html += med.map(function (m) {
+      return '<div class="thumb"><img src="' + esc(m.url) + '" alt="" loading="lazy">'
+        + '<div class="cap">' + esc(m.name) + ' · ' + kb(m.bytes) + '</div>'
+        + '<div class="acts"><button class="ghost" data-rsmed="' + esc(m.id) + '">رجّع</button>'
+        + '<button class="danger" data-psmed="' + esc(m.id) + '">امسح نهائي</button></div></div>';
+    }).join('');
+    $('#trashImages').innerHTML = html || '<div class="empty">مفيش صور محذوفة.</div>';
+  }
+
+  /* ---------- actions ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('button'); if (!t) return;
+
+    if (t.dataset.arch) {
+      if (!confirm('تحذف الحجز ' + t.dataset.arch + '؟ هيروح تاب «المحذوف» والميعاد يرجع متاح.')) return;
+      api('/api/admin/booking/archive', { body: { code: t.dataset.arch } }).then(function (r) {
+        if (r.ok) { toast('اتحذف وراح المحذوف'); loadAll(); } else alert('مش عارف أحذف: ' + (r.body.error || r.status));
+      });
+    }
+    if (t.dataset.restore) {
+      api('/api/admin/booking/restore', { body: { code: t.dataset.restore } }).then(function (r) { loadAll(); });
+    }
+    if (t.dataset.purge) {
+      if (!confirm('مسح نهائي؟ مفيش رجوع.')) return;
+      api('/api/admin/booking/purge', { body: { code: t.dataset.purge } }).then(function () { loadAll(); });
+    }
+    if (t.dataset.archsvc) {
+      if (!confirm('تحذف الخدمة؟ هتروح تاب «المحذوف» ومش هتظهر في الموقع.')) return;
+      var items = state.services.map(function (s) { return s.id === t.dataset.archsvc ? Object.assign({}, s, { archived: true }) : s; });
+      saveServices(items);
+    }
+    if (t.dataset.rssvc) {
+      var it2 = state.services.map(function (s) { return s.id === t.dataset.rssvc ? Object.assign({}, s, { archived: false }) : s; });
+      saveServices(it2);
+    }
+    if (t.dataset.pssvc) {
+      if (!confirm('مسح نهائي؟')) return;
+      saveServices(state.services.filter(function (s) { return s.id !== t.dataset.pssvc; }));
+    }
+    if (t.dataset.save) {
+      var card = t.closest('[data-svc]');
+      var items2 = state.services.map(function (s) {
+        if (s.id !== t.dataset.save) return s;
+        return Object.assign({}, s, {
+          name: card.querySelector('[data-f=name]').value.trim(),
+          price: Number(card.querySelector('[data-f=price]').value) || 0,
+          minutes: Number(card.querySelector('[data-f=minutes]').value) || 30,
+          desc: card.querySelector('[data-f=desc]').value.trim()
+        });
+      });
+      saveServices(items2, 'اتحفظ');
+    }
+    if (t.dataset.archimg) {
+      if (!confirm('تحذف الصورة من المعرض؟ هتروح تاب «المحذوف».')) return;
+      saveGallery(state.gallery.map(function (g) { return g.image === t.dataset.archimg ? Object.assign({}, g, { archived: true }) : g; }));
+    }
+    if (t.dataset.rsimg) {
+      saveGallery(state.gallery.map(function (g) { return g.image === t.dataset.rsimg ? Object.assign({}, g, { archived: false }) : g; }));
+    }
+    if (t.dataset.psimg) {
+      if (!confirm('مسح نهائي؟')) return;
+      saveGallery(state.gallery.filter(function (g) { return g.image !== t.dataset.psimg; }));
+    }
+    if (t.dataset.rsmed) { api('/api/admin/media/restore', { body: { id: t.dataset.rsmed } }).then(loadAll); }
+    if (t.dataset.psmed) {
+      if (!confirm('مسح نهائي للصورة؟')) return;
+      api('/api/admin/media/purge', { body: { id: t.dataset.psmed } }).then(loadAll);
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    var cap = e.target.closest('[data-cap]');
+    if (cap) {
+      saveGallery(state.gallery.map(function (g) { return g.image === cap.dataset.cap ? Object.assign({}, g, { caption: cap.value.trim() }) : g; }), 'اتحفظ التعليق');
+    }
+  });
+
+  function saveServices(items, msg) {
+    api('/api/admin/content', { body: { key: 'services', items: items } }).then(function (r) {
+      if (r.ok) { if (msg) toast(msg); loadAll(); } else alert('مش عارف أحفظ: ' + (r.body.error || r.status));
+    });
+  }
+  function saveGallery(items, msg) {
+    api('/api/admin/content', { body: { key: 'gallery', items: items } }).then(function (r) {
+      if (r.ok) { if (msg) toast(msg); loadAll(); } else alert('مش عارف أحفظ: ' + (r.body.error || r.status));
+    });
+  }
+  function toast(m) { var d = document.createElement('div'); d.textContent = m; d.style.cssText = 'position:fixed;inset:auto 16px 16px 16px;background:#2E7D5B;color:#fff;padding:12px 16px;border-radius:12px;text-align:center;font-weight:700;z-index:9'; document.body.appendChild(d); setTimeout(function () { d.remove(); }, 1800); }
+
+  $('#addSvc').onclick = function () {
+    var id = 's-' + Math.random().toString(36).slice(2, 7);
+    var items = state.services.concat([{ id: id, name: 'خدمة جديدة', price: 0, minutes: 30, desc: '', archived: false }]);
+    saveServices(items, 'اتضافت خدمة');
+  };
+
+  /* ---------- cleanup + settings ---------- */
+  $('#cleanup').onclick = function () {
+    if (!confirm('تنقل كل الحجوزات الأقدم من المدة المحددة لتاب «المحذوف»؟')) return;
+    err('#homeErr', '');
+    api('/api/admin/cleanup', { body: {} }).then(function (r) {
+      if (r.ok) { toast('اتنقل ' + r.body.archived + ' حجز للمحذوف'); loadAll(); }
+      else err('#homeErr', 'فشل: ' + (r.body.error || r.status));
+    });
+  };
+  $('#retSave').onclick = function () {
+    var d = Number($('#retInput').value) || 30;
+    api('/api/admin/settings', { body: { retention_days: d } }).then(function (r) {
+      if (r.ok) { toast('اتحفظت المدة'); $('#retPill').textContent = r.body.retention_days + ' يوم'; }
+      else err('#setErr', 'فشل الحفظ');
+    });
+  };
+
+  /* ---------- image upload: compress to webp, cap the size ---------- */
+  $('#file').onchange = function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    $('#upStatus').textContent = 'بضغط الصورة…';
+    var img = new Image();
+    var url = URL.createObjectURL(f);
+    img.onload = function () {
+      URL.revokeObjectURL(url);
+      var max = 1400;
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if (Math.max(w, h) > max) { var k = max / Math.max(w, h); w = Math.round(w * k); h = Math.round(h * k); }
+      var c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      var q = 0.82;
+      (function attempt() {
+        c.toBlob(function (blob) {
+          if (!blob) { $('#upStatus').textContent = 'المتصفح مش قادر يضغط الصورة.'; return; }
+          if (blob.size > 500 * 1024 && q > 0.4) { q -= 0.12; return attempt(); }
+          if (blob.size > 500 * 1024) { $('#upStatus').textContent = 'الصورة كبيرة أوي بعد الضغط (' + kb(blob.size) + '). جرّب صورة أصغر.'; return; }
+          $('#upStatus').textContent = 'بترفع… (' + kb(blob.size) + ')';
+          var fr = new FileReader();
+          fr.onload = function () {
+            api('/api/admin/media', { body: { name: f.name.replace(/\.[^.]+$/, '') + '.webp', data: fr.result } }).then(function (r) {
+              if (!r.ok) { $('#upStatus').textContent = 'الرفع فشل: ' + (r.body.error || r.status); return; }
+              var items = state.gallery.concat([{ image: r.body.url, caption: '', archived: false }]);
+              saveGallery(items, 'اتضافت الصورة');
+              $('#upStatus').textContent = 'اترفعت (' + kb(r.body.bytes) + '). ضيف تعليق لو حابب.';
+              $('#file').value = '';
+            });
+          };
+          fr.readAsDataURL(blob);
+        }, 'image/webp', q);
+      })();
+    };
+    img.onerror = function () { $('#upStatus').textContent = 'مش قادر أقرا الصورة.'; };
+    img.src = url;
+  };
+
+  boot();
+})();
+</script>
+</body>
+</html>
