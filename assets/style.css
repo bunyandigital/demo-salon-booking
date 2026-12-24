@@ -411,3 +411,5 @@ body{counter-reset:sec}
   .top .nav a:last-child{border-bottom:0}
 }
 @media(prefers-reduced-motion:reduce){.top .nav,.nav-toggle span{transition:none}}
+.arch{overflow:hidden;background:#fff}
+.arch img{width:100%;height:100%;object-fit:cover;object-position:50% 32%;display:block}
