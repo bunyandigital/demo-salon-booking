@@ -159,7 +159,11 @@
     el.times.innerHTML = '';
     el.note.hidden = true;
     var svc = currentSvc();
-    if (!svc || !state.date) return;
+    if (!svc || !state.date) {
+      el.note.textContent = 'اختاري الخدمة الأول عشان تبان المواعيد الفاضية.';
+      el.note.hidden = false;
+      return;
+    }
     el.note.textContent = 'بنحمّل المواعيد…';
     el.note.hidden = false;
     get('/api/availability?date=' + encodeURIComponent(state.date) + '&service=' + encodeURIComponent(svc.id))
@@ -311,4 +315,17 @@
   }).catch(function () {
     card.innerHTML = '<div class="bs-empty">الحجز مش متاح دلوقتي. جرّبي تحديث الصفحة.</div>';
   });
+})();
+/* pick the first service by default so times show straight away */
+(function () {
+  var tries = 0;
+  var t = setInterval(function () {
+    var box = document.getElementById('bsSvc');
+    if (box && box.children.length) {
+      var on = box.querySelector('.bs-chip.on');
+      if (!on) box.children[0].click();
+      clearInterval(t);
+    }
+    if (++tries > 60) clearInterval(t);
+  }, 200);
 })();
