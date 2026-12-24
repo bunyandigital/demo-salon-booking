@@ -228,3 +228,30 @@
     } catch (e) {}
   }
 })();
+
+/* ---- mobile nav toggle ---- */
+(function () {
+  function boot() {
+    var bar = document.querySelector('.top-in') || document.querySelector('.top');
+    var nav = document.querySelector('.top .nav') || document.querySelector('.nav');
+    if (!bar || !nav || document.querySelector('.nav-toggle')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nav-toggle';
+    b.setAttribute('aria-label', 'القائمة');
+    b.setAttribute('aria-expanded', 'false');
+    b.innerHTML = '<span></span><span></span><span></span>';
+    bar.insertBefore(b, nav);
+    function close() { nav.classList.remove('open'); b.classList.remove('on'); b.setAttribute('aria-expanded', 'false'); }
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var open = nav.classList.toggle('open');
+      b.classList.toggle('on', open);
+      b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') close(); });
+    document.addEventListener('click', function (e) { if (!nav.contains(e.target) && !b.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
