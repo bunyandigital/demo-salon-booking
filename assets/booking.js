@@ -355,6 +355,7 @@
           renderDates();
         }
         loadTimes();
+        syncSteps();
         refreshGo();
       });
       el.svc.appendChild(b);
