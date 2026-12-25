@@ -68,6 +68,7 @@
     + '      <input class="bs-in" id="bsName" type="text" autocomplete="name" placeholder="الاسم">'
     + '      <input class="bs-in" id="bsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="الموبايل 01xxxxxxxxx">'
     + '      <input class="bs-in" id="bsEmail" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل">'
+    + '      <div class="bs-mailhint" id="bsMailHint" hidden></div>'
     + '    </div>'
     + '  </section>'
     + '  <div class="bs-err" id="bsErr"></div>'
@@ -95,12 +96,57 @@ function normPhone(v) {
     name: document.getElementById('bsName'),
     phone: document.getElementById('bsPhone'),
     email: document.getElementById('bsEmail'),
+    mailHint: document.getElementById('bsMailHint'),
     err: document.getElementById('bsErr'),
     go: document.getElementById('bsGo'),
     wrap: document.getElementById('bsWrap')
   };
 
-  function normEmail(v) { var e = String(v || '').trim(); return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(e) && e.length <= 120 ? e : ''; }
+  function normEmail(v) { var e = String(v || '').trim().toLowerCase(); return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(e) && e.length <= 120 ? e : ''; }
+
+  var MAIL_MSG = {
+    bad_email: 'الإيميل مش مظبوط — اكتبيه بالشكل ده: name@gmail.com',
+    bad_email_disposable: 'الإيميل ده إيميل مؤقت ومش بيوصل. اكتبي إيميلك الشخصي عشان يوصلك تأكيد الحجز.',
+    bad_email_domain: 'الدومين بتاع الإيميل ده مش موجود أو مش بيستقبل رسايل. اتأكدي من الإيميل.',
+    bad_email_role: 'الإيميل ده إيميل عام مش شخصي. اكتبي إيميلك الشخصي.'
+  };
+  function mailHint(html) {
+    var h = el.mailHint;
+    if (!h) return;
+    if (!html) { h.hidden = true; h.innerHTML = ''; if (el.email) el.email.className = 'bs-in'; return; }
+    h.innerHTML = html;
+    h.hidden = false;
+    if (el.email) el.email.className = 'bs-in bad';
+  }
+  function mailError(code, suggestion) {
+    if (code === 'bad_email_typo' && suggestion) {
+      mailHint('قصدك <button type="button" class="bs-fix" id="bsFixMail">' + esc(suggestion) + '</button>؟');
+      var fix = document.getElementById('bsFixMail');
+      if (fix) fix.addEventListener('click', function () {
+        el.email.value = suggestion;
+        mailHint(null);
+        refreshGo();
+        el.email.focus();
+      });
+      return;
+    }
+    mailHint(MAIL_MSG[code] || MAIL_MSG.bad_email);
+  }
+  var mailCheckTimer = null, mailCheckSeq = 0;
+  function checkMailLive() {
+    var raw = el.email && el.email.value ? el.email.value.trim() : '';
+    if (!raw) { mailHint(null); return; }
+    if (!normEmail(raw)) { mailError('bad_email'); return; }
+    var seq = ++mailCheckSeq;
+    fetch(API + '/api/email-check?email=' + encodeURIComponent(raw), { headers: { accept: 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (seq !== mailCheckSeq) return;
+        if (j && j.ok) { mailHint(null); return; }
+        mailError((j && j.error) || 'bad_email', j && j.suggestion);
+      })
+      .catch(function () { /* the server check is a helper: booking still validates it */ });
+  }
   function fail(msg) { el.err.textContent = msg; el.err.className = 'bs-err show'; }
   function clearErr() { el.err.className = 'bs-err'; el.err.textContent = ''; }
 
@@ -259,8 +305,9 @@ function normPhone(v) {
     if (name.length < 2) { fail('اكتبي اسمك من فضلك.'); return; }
     if (!/^01[0125][0-9]{8}$/.test(phone)) { fail('رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — وممكن تكتبيه بـ +20 أو 0020.'); return; }
     var email = normEmail(el.email && el.email.value);
-    if (!email) { fail('اكتبي إيميل صح عشان نبعتلك تأكيد الحجز عليه.'); return; }
+    if (!email) { clearErr(); mailError('bad_email'); if (el.email) el.email.focus(); return; }
     clearErr();
+    mailHint(null);
     el.go.disabled = true;
     var old = el.go.textContent;
     el.go.textContent = 'بنحجز…';
@@ -271,6 +318,13 @@ function normPhone(v) {
         if (res.status === 409) {
           fail('الميعاد ده اتحجز قبله بلحظة — اختاري ميعاد تاني.');
           state.time = null; loadTimes(); refreshGo(); return;
+        }
+        if (res.status === 400 && res.body && /^bad_email/.test(String(res.body.error || ''))) {
+          clearErr();
+          mailError(res.body.error, res.body.suggestion);
+          refreshGo();
+          if (el.email) el.email.focus();
+          return;
         }
         fail('مش قادرين نسجل الحجز دلوقتي. جرّبي تاني.');
         refreshGo();
@@ -284,7 +338,10 @@ function normPhone(v) {
 
   el.name.addEventListener('input', function () { syncSteps(); refreshGo(); });
   el.phone.addEventListener('input', refreshGo);
-  if (el.email) el.email.addEventListener('input', refreshGo);
+  if (el.email) {
+    el.email.addEventListener('input', function () { mailHint(null); refreshGo(); });
+    el.email.addEventListener('blur', checkMailLive);
+  }
 
   function refreshNext() {
     var target = document.getElementById('nextSlot');
