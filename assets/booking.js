@@ -67,6 +67,7 @@
     + '    <div class="bs-fields">'
     + '      <input class="bs-in" id="bsName" type="text" autocomplete="name" placeholder="الاسم">'
     + '      <input class="bs-in" id="bsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="الموبايل 01xxxxxxxxx">'
+    + '      <input class="bs-in" id="bsEmail" type="email" inputmode="email" autocomplete="email" placeholder="الإيميل">'
     + '    </div>'
     + '  </section>'
     + '  <div class="bs-err" id="bsErr"></div>'
@@ -93,11 +94,13 @@ function normPhone(v) {
     note: document.getElementById('bsTimesNote'),
     name: document.getElementById('bsName'),
     phone: document.getElementById('bsPhone'),
+    email: document.getElementById('bsEmail'),
     err: document.getElementById('bsErr'),
     go: document.getElementById('bsGo'),
     wrap: document.getElementById('bsWrap')
   };
 
+  function normEmail(v) { var e = String(v || '').trim(); return /^[^\s@]+@[^\s@]+\.[a-zA-Z]{2,}$/.test(e) && e.length <= 120 ? e : ''; }
   function fail(msg) { el.err.textContent = msg; el.err.className = 'bs-err show'; }
   function clearErr() { el.err.className = 'bs-err'; el.err.textContent = ''; }
 
@@ -131,7 +134,8 @@ function normPhone(v) {
     var svc = currentSvc();
     var name = el.name.value.trim();
     var phone = normPhone(el.phone.value);
-    el.go.disabled = !(svc && state.date && state.time != null && name.length >= 2 && phone.length >= 6);
+    var mail = normEmail(el.email && el.email.value);
+    el.go.disabled = !(svc && state.date && state.time != null && name.length >= 2 && phone.length >= 6 && !!mail);
   }
 
   function dayList() {
@@ -234,6 +238,10 @@ function normPhone(v) {
       var codeEl = document.getElementById('bsDoneCode');
       var sumEl = document.getElementById('bsDoneSum');
       if (codeEl) codeEl.textContent = body.code;
+      var noteEl = done.querySelector('.bs-note');
+      if (noteEl) noteEl.textContent = body.email_sent
+        ? 'بعتنالك رسالة تأكيد على ' + (b.email || 'إيميلك') + '. الحجز محفوظ في لوحة الصالون برقم الحجز اللي فوق.'
+        : 'الحجز اتسجل في لوحة الصالون برقم الحجز اللي فوق.';
       if (sumEl) sumEl.innerHTML = esc(b.service) + (b.branchName ? ' · ' + esc(b.branchName) : '') + '<br>' + esc(when) + '<br>' + b.minutes + ' دقيقة · ' + b.price + ' ج.م';
       el.wrap.classList.add('done');
       done.hidden = false;
@@ -250,11 +258,13 @@ function normPhone(v) {
     var phone = normPhone(el.phone.value);
     if (name.length < 2) { fail('اكتبي اسمك من فضلك.'); return; }
     if (!/^01[0125][0-9]{8}$/.test(phone)) { fail('رقم الموبايل لازم 11 رقم ويبدأ بـ 010 أو 011 أو 012 أو 015 — وممكن تكتبيه بـ +20 أو 0020.'); return; }
+    var email = normEmail(el.email && el.email.value);
+    if (!email) { fail('اكتبي إيميل صح عشان نبعتلك تأكيد الحجز عليه.'); return; }
     clearErr();
     el.go.disabled = true;
     var old = el.go.textContent;
     el.go.textContent = 'بنحجز…';
-    post('/api/book', { branch: state.branch, service: svc.id, date: state.date, start: state.time, name: name, phone: phone })
+    post('/api/book', { branch: state.branch, service: svc.id, date: state.date, start: state.time, name: name, phone: phone, email: email })
       .then(function (res) {
         if (res.status === 201) { success(res.body); return; }
         el.go.textContent = old;
@@ -274,6 +284,7 @@ function normPhone(v) {
 
   el.name.addEventListener('input', function () { syncSteps(); refreshGo(); });
   el.phone.addEventListener('input', refreshGo);
+  if (el.email) el.email.addEventListener('input', refreshGo);
 
   function refreshNext() {
     var target = document.getElementById('nextSlot');
