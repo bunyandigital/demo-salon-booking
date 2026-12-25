@@ -228,23 +228,13 @@ function normPhone(v) {
     var b = body.booking;
     var d = new Date(b.date + 'T00:00:00');
     var when = wdLong.format(d) + ' ' + mdLong.format(d) + ' · ' + label12(b.start);
-    var salon = (C.brand && C.brand.name) || 'الصالون';
-    var msg = 'حجز ميعاد — ' + salon + '\n'
-      + 'الاسم: ' + b.name + '\nالموبايل: ' + b.phone + '\n'
-      + 'الخدمة: ' + b.service + ' (' + b.minutes + ' دقيقة)\n'
-      + (b.branchName ? 'الفرع: ' + b.branchName + '\n' : '')
-      + 'الميعاد: ' + when + '\nالسعر: ' + b.price + ' ج.م\n'
-      + 'رقم الحجز: ' + body.code;
-    var waNum = String((C.brand && C.brand.whatsapp) || '').replace(/[^0-9]/g, '');
 
     var done = document.getElementById('bsDone');
     if (done) {
       var codeEl = document.getElementById('bsDoneCode');
       var sumEl = document.getElementById('bsDoneSum');
-      var waEl = document.getElementById('bsDoneWa');
       if (codeEl) codeEl.textContent = body.code;
       if (sumEl) sumEl.innerHTML = esc(b.service) + (b.branchName ? ' · ' + esc(b.branchName) : '') + '<br>' + esc(when) + '<br>' + b.minutes + ' دقيقة · ' + b.price + ' ج.م';
-      if (waEl) waEl.setAttribute('href', 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(msg));
       el.wrap.classList.add('done');
       done.hidden = false;
       if (done.scrollIntoView) done.scrollIntoView({ block: 'center' });
@@ -314,7 +304,7 @@ function normPhone(v) {
     if (!services.length) throw new Error('no services');
 
     if (c.enabled === false) {
-      card.innerHTML = '<div class="bs-empty">الحجز متوقف مؤقتًا. كلّمينا على واتساب.</div>';
+      card.innerHTML = '<div class="bs-empty">الحجز متوقف مؤقتًا. كلّمينا على التليفون ' + esc(String((C.brand && C.brand.phone) || '')) + '.</div>';
       return;
     }
 
@@ -398,8 +388,8 @@ function normPhone(v) {
     renderDates();
     refreshNext();
   }).catch(function () {
-    var wa = String((C.brand && C.brand.whatsapp) || '201060594850').replace(/[^0-9]/g, '');
+    var tel = String((C.brand && C.brand.phone) || '01060594850').replace(/[^0-9+]/g, '');
     card.innerHTML = '<div class="bs-empty">الحجز الأونلاين مش متاح دلوقتي. '
-      + '<a href="https://wa.me/' + wa + '">كلّمينا على واتساب</a> ونجزّي معاك الميعاد.</div>';
+      + '<a href="tel:' + tel + '">كلّمينا على التليفون</a> ونجزّي معاك الميعاد.</div>';
   });
 })();
