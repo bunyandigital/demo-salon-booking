@@ -241,14 +241,15 @@
     if (i > list.length - 1) i = 0;
     idx = i;
     var card = list[i];
-    /* scrollIntoView handles RTL scroll maths for us; block:'nearest' keeps the page still */
+    var rr = rail.getBoundingClientRect(), cr = card.getBoundingClientRect();
+    var rtl = getComputedStyle(rail).direction === 'rtl';
+    var target = rail.scrollLeft + (rtl ? cr.right - rr.right : cr.left - rr.left);
     if (instant || reduce) {
-      var l = card.offsetLeft - list[0].offsetLeft;
-      rail.scrollLeft = (rail.dir === 'rtl' || document.dir === 'rtl') ? -Math.abs(l) : l;
-      try { card.scrollIntoView({ block: 'nearest', inline: 'start' }); } catch (e) {}
+      rail.scrollLeft = target;
+    } else if (rail.scrollTo) {
+      try { rail.scrollTo({ left: target, behavior: 'smooth' }); } catch (e) { rail.scrollLeft = target; }
     } else {
-      try { card.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' }); }
-      catch (e) { rail.scrollLeft = card.offsetLeft - list[0].offsetLeft; }
+      rail.scrollLeft = target;
     }
     mark(i);
   }
