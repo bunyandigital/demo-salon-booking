@@ -32,10 +32,6 @@ content:
           - name: phone
             label: رقم التليفون
             type: string
-          - name: whatsapp
-            label: رقم الواتساب (بصيغة دولية)
-            type: string
-            description: "مثال: +201012345678 — كل حجوزات الموقع بتوصل على الرقم ده."
           - name: map_url
             label: لينك الموقع على الخريطة
             type: string
@@ -144,7 +140,7 @@ content:
       - name: enabled
         label: الحجز شغال
         type: boolean
-        description: لو قفلتيها، الحجز يتوقف ويظهر للعميلة زرار واتساب بدله.
+        description: لو قفلتيها، الحجز يتوقف وتظهر للعميلة رسالة بالتكلم على التليفون.
       - name: slot_minutes
         label: كل كام دقيقة ميعاد
         type: number
