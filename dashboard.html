@@ -271,7 +271,8 @@ function api(path, opts) {
     $('#bookList').innerHTML = list.length ? list.map(function (b) {
       return '<div class="card"><div class="row"><span><b>' + dayLabel(b.date) + ' — ' + fmt(b.start) + '</b>'
         + '<div class="meta">' + (branchName(b.branch_id) ? esc(branchName(b.branch_id)) + ' · ' : '') + esc(b.service_name) + ' · ' + b.dur + ' دقيقة · ' + b.price + ' ج.م</div>'
-        + '<div class="meta">' + esc(b.name) + ' · <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a></div></span>'
+        + '<div class="meta">' + esc(b.name) + ' · <a href="tel:' + esc(b.phone) + '">' + esc(b.phone) + '</a>'
+        + (b.email ? ' · <a href="mailto:' + esc(b.email) + '">' + esc(b.email) + '</a>' : '') + '</div></span>'
         + '<span class="code">' + esc(b.code) + '</span></div>'
         + '<div class="bar" style="margin:10px 0 0"><button class="danger" data-arch="' + esc(b.code) + '">حذف</button></div></div>';
     }).join('') : '<div class="empty">مفيش حجوزات جاية.</div>';
