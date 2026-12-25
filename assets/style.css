@@ -360,8 +360,6 @@ body{counter-reset:sec}
 .bookbar.on{transform:none}
 .bookbar .bb-main{flex:1;min-height:46px;border-radius:999px;background:var(--plum);color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .bookbar .bb-main:active{background:var(--plum-2)}
-.bookbar .bb-wa{width:46px;height:46px;border-radius:999px;border:1px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:#3f7a52;flex:0 0 auto}
-.bookbar .bb-wa svg{width:22px;height:22px;display:block}
 @media(max-width:719px){.bookbar{display:flex} body{padding-bottom:74px}}
 
 /* v8: header order — brand at the reading start, menu at the far end */
