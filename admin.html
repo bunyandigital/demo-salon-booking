@@ -81,7 +81,7 @@ button.ghost{background:transparent;color:var(--plum);border-color:var(--line)}
         '<div class="row"><span class="when">' + WD[d.getUTCDay()] + ' ' + d.getUTCDate() + '/' + (d.getUTCMonth() + 1) +
         ' — ' + fmt(b.start) + '</span><span class="code">' + b.code + '</span></div>' +
         '<div class="meta">' + b.service_name + ' · ' + b.dur + ' دقيقة · ' + b.price + ' ج.م</div>' +
-        '<div class="meta">' + b.name + ' · <a href="https://wa.me/2' + b.phone.replace(/^0/, '') + '" target="_blank" rel="noopener">' + b.phone + '</a></div>' +
+        '<div class="meta">' + b.name + ' · <a href="tel:' + b.phone + '">' + b.phone + '</a></div>' +
         '<button class="ghost" data-code="' + b.code + '">إلغاء الحجز</button>' +
         '</div>';
     }).join('');
