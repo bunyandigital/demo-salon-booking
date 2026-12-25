@@ -209,8 +209,9 @@ function api(path, opts) {
     var b = e.target.closest('button[data-tab]'); if (!b) return;
     state.tab = b.getAttribute('data-tab');
     [].forEach.call($('#tabs').children, function (x) { x.classList.toggle('on', x === b); });
-    ['home', 'bookings', 'services', 'images', 'offers', 'cases', 'trash', 'settings'].forEach(function (t) {
-      $('#tab-' + t).classList.toggle('hide', t !== state.tab);
+    [].forEach.call($('#tabs').children, function (x) {
+      var p = $('#tab-' + x.getAttribute('data-tab'));
+      if (p) p.classList.toggle('hide', x !== b);
     });
   };
 
