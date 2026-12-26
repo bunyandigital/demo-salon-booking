@@ -17,7 +17,6 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-html{scroll-behavior:smooth}
 body{
   background:var(--cream); color:var(--ink);
   font-family:"Tajawal","SF Arabic","Geeza Pro","Noto Sans Arabic","Segoe UI",system-ui,sans-serif;
