@@ -162,6 +162,25 @@ function normPhone(v) {
     Array.prototype.forEach.call(sec.querySelectorAll('input'), function (i) { i.disabled = !!locked; });
   }
 
+  /* Scroll to the step the customer just unlocked, inside this page only.
+     Never scrollIntoView: that also drags the window and other containers. */
+  var lastOpen = 0;
+  function scrollToStep(n) {
+    var sec = card.querySelector('.bs-step[data-step="' + n + '"]');
+    if (!sec) return;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    var r = sec.getBoundingClientRect();
+    if (r.top >= 92 && r.top < vh - 140) return;
+    var y = (window.pageYOffset || document.documentElement.scrollTop || 0) + r.top - 92;
+    if (y < 0) y = 0;
+    if (window.scrollTo) {
+      try { window.scrollTo({ top: y, behavior: 'smooth' }); }
+      catch (e) { window.scrollTo(0, y); }
+    } else {
+      window.scrollTo(0, y);
+    }
+  }
+
   function syncSteps() {
     var s0 = !!state.branch, s1 = s0 && !!state.svc, s2 = s1 && !!state.date, s3 = s2 && state.time != null;
     setStep(1, false, s0);
@@ -169,6 +188,12 @@ function normPhone(v) {
     setStep(3, !s1, s2);
     setStep(4, !s2, s3);
     setStep(5, !s3, false);
+    var open = (s0 ? 1 : 0) + (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0);
+    if (open > lastOpen) {
+      var next = open + 1;
+      setTimeout(function () { scrollToStep(next); }, 120);
+    }
+    lastOpen = open;
     var nm = document.getElementById('bsName');
     var n = (s0 ? 1 : 0) + (s1 ? 1 : 0) + (s2 ? 1 : 0) + (s3 ? 1 : 0) + (nm && nm.value.trim().length >= 2 ? 1 : 0);
     Array.prototype.forEach.call(document.getElementById('bsProg').children, function (bar, idx) {
@@ -291,7 +316,17 @@ function normPhone(v) {
       if (sumEl) sumEl.innerHTML = esc(b.service) + (b.branchName ? ' · ' + esc(b.branchName) : '') + '<br>' + esc(when) + '<br>' + b.minutes + ' دقيقة · ' + b.price + ' ج.م';
       el.wrap.classList.add('done');
       done.hidden = false;
-      if (done.scrollIntoView) done.scrollIntoView({ block: 'center' });
+      var vh = window.innerHeight || document.documentElement.clientHeight || 0;
+      var r = done.getBoundingClientRect();
+      var top = (window.pageYOffset || document.documentElement.scrollTop || 0) + r.top
+        - Math.max(0, (vh - done.offsetHeight) / 2);
+      if (top < 0) top = 0;
+      if (window.scrollTo) {
+        try { window.scrollTo({ top: top, behavior: 'smooth' }); }
+        catch (e) { window.scrollTo(0, top); }
+      } else {
+        window.scrollTo(0, top);
+      }
     }
     refreshNext();
   }
